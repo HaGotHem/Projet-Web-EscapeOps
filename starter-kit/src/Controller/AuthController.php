@@ -18,7 +18,7 @@ final class AuthController
 {
     /** Page d'arrivée de chaque rôle (maquette Connexion). */
     public const ACCUEIL_DU_ROLE = [
-        'RESPONSABLE' => '/responsable/sessions',
+        'RESPONSABLE' => '/responsable/cockpit',
         'GAME_MASTER' => '/gm/sessions',
         'ADMIN' => '/admin/comptes',
     ];

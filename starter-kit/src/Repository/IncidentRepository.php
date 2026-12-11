@@ -45,6 +45,18 @@ final class IncidentRepository
         return is_array($ligne) ? $ligne : null;
     }
 
+    /** Équipements affectés aujourd'hui à une salle (formulaire du game master), par salle puis par nom. */
+    public function equipementsAffectes(): array
+    {
+        return $this->database->query(
+            'SELECT a.id_salle, e.id_equipement, e.nom_equipement, e.critique
+               FROM affecter a
+               JOIN equipement e ON e.id_equipement = a.id_equipement
+              WHERE a.date_fin_affectation IS NULL
+              ORDER BY a.id_salle, e.nom_equipement'
+        )->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     /** L'équipement est-il affecté à la salle aujourd'hui (affectation sans date de fin) ? */
     public function equipementDansSalle(int $idEquipement, int $idSalle): bool
     {

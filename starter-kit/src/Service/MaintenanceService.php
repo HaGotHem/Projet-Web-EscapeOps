@@ -26,6 +26,40 @@ final class MaintenanceService
         return array_map(fn (array $salle): array => $this->bilan($salle), $this->salles->all());
     }
 
+    /**
+     * Cockpit (S6) : la synthèse du jour de chaque salle (vue v_tableau_bord)
+     * avec son compteur E9 (procédure sp_bilan_salle), et les totaux des tuiles.
+     *
+     * @return array{salles: list<array>, totaux: array<string, int>}
+     */
+    public function cockpit(): array
+    {
+        $salles = [];
+        foreach ($this->salles->tableauDeBord() as $ligne) {
+            $compteur = $this->salles->bilan((int) $ligne['id_salle'])['compteur'] ?? 0;
+            $salles[] = $ligne + [
+                'compteur' => $compteur,
+                'seuil' => Maintenance::SEUIL,
+                'controle_a_prevoir' => Maintenance::controleAPrevoir($compteur),
+            ];
+        }
+
+        $somme = static fn (string $cle): int => array_sum(array_map('intval', array_column($salles, $cle)));
+
+        return [
+            'salles' => $salles,
+            'totaux' => [
+                'sessions_jour' => $somme('sessions_jour'),
+                'sessions_annulees_jour' => $somme('sessions_annulees_jour'),
+                'sessions_sans_gm_jour' => $somme('sessions_sans_gm_jour'),
+                'incidents_ouverts' => $somme('incidents_ouverts'),
+                'incidents_bloquants' => $somme('incidents_bloquants'),
+                'incidents_critiques' => $somme('incidents_critiques'),
+                'controles_a_prevoir' => count(array_filter($salles, fn (array $s): bool => $s['controle_a_prevoir'])),
+            ],
+        ];
+    }
+
     /** Une salle avec son compteur, les sessions comptées et l'historique des contrôles. */
     public function fiche(int $idSalle): ?array
     {

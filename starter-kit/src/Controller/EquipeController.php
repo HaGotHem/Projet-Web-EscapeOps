@@ -31,6 +31,22 @@ final class EquipeController
 
     // --- Responsable ---------------------------------------------------------
 
+    /** GET /responsable/cockpit : tableau de bord du jour (S6, vue v_tableau_bord) */
+    public function cockpit(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
+    {
+        $aujourdhui = substr($this->sessions->maintenant(), 0, 10);
+        $sessionsDuJour = array_values(array_filter(
+            $this->sessions->planning(),
+            fn (array $s): bool => str_starts_with($s['debut_session'], $aujourdhui)
+        ));
+
+        return $this->vue($request, $response, 'responsable/cockpit', $this->maintenance->cockpit() + [
+            'aujourdhui' => $aujourdhui,
+            'sessionsDuJour' => $sessionsDuJour,
+            'message' => $this->lireMessage(),
+        ]);
+    }
+
     /** GET /responsable/sessions */
     public function planning(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {

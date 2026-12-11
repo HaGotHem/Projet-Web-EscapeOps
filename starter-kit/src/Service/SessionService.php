@@ -35,6 +35,12 @@ final class SessionService
     ) {
     }
 
+    /** L'heure de la base (référence du planning, d'E7 et du cockpit). */
+    public function maintenant(): string
+    {
+        return $this->sessions->maintenant();
+    }
+
     public function planning(): array
     {
         return $this->sessions->planning(self::JOURS_PLANNING);

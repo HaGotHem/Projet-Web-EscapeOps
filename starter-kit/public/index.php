@@ -6,6 +6,7 @@ use App\Controller\ApiController;
 use App\Controller\AuthController;
 use App\Controller\DebugController;
 use App\Controller\EquipeController;
+use App\Controller\IncidentController;
 use App\Controller\ReservationController;
 use App\Controller\VitrineController;
 use App\Database\DatabaseFactory;
@@ -74,6 +75,7 @@ $controleurs = [
     'auth' => new AuthController($auth, $renderer),
     'equipe' => new EquipeController($sessionService, $maintenanceService, $utilisateurs, $renderer),
     'reservation' => new ReservationController(new ReservationService($reservationsRepo), $renderer),
+    'incident' => new IncidentController($incidentService, $renderer),
 ];
 $api = new ApiController($salles, $sessionService, $incidentService);
 

@@ -16,6 +16,7 @@ use App\Database\DatabaseFactory;
 use App\Domain\Maintenance;
 use App\Repository\SalleRepository;
 use App\Repository\SessionRepository;
+use App\Service\MaintenanceService;
 use Dotenv\Dotenv;
 
 $root = dirname(__DIR__);
@@ -104,6 +105,15 @@ verifier(
         WHERE etat_session <> 'ANNULEE' AND DATE(debut_session) = CURDATE()"),
     'v_tableau_bord : total des sessions du jour hors annulées'
 );
+
+// Cockpit (S6) : MaintenanceService::cockpit() s'appuie sur la vue et la procédure
+$cockpit = (new MaintenanceService($salles))->cockpit();
+verifier(count($cockpit['salles']) === count($tableau), 'cockpit : une ligne par salle de v_tableau_bord');
+verifier($cockpit['totaux']['incidents_ouverts'] === array_sum(array_map('intval', array_column($tableau, 'incidents_ouverts'))), 'cockpit : total des incidents ouverts');
+foreach ($cockpit['salles'] as $ligne) {
+    verifier($ligne['compteur'] === $salles->bilan((int) $ligne['id_salle'])['compteur'], 'cockpit : compteur E9 de la salle ' . $ligne['id_salle']);
+}
+verifier($cockpit['totaux']['controles_a_prevoir'] === count(array_filter($cockpit['salles'], fn ($l) => $l['compteur'] >= Maintenance::SEUIL)), 'cockpit : salles à contrôler');
 
 // ---------------------------------------------------------------------
 // Procédure sp_bilan_salle : même résultat que le calcul PHP sur le seed

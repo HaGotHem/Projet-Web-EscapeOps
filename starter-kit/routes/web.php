@@ -7,7 +7,7 @@ use Slim\Routing\RouteCollectorProxy;
 
 /**
  * Routes HTML.
- * @param array    $c    contrôleurs : vitrine, auth, equipe, reservation (+ debug en développement)
+ * @param array    $c    contrôleurs : vitrine, auth, equipe, reservation, incident (+ debug en développement)
  * @param callable $role $role(['RESPONSABLE']) crée le middleware qui réserve des routes à ces rôles
  */
 return static function (App $app, array $c, callable $role): void {
@@ -27,6 +27,7 @@ return static function (App $app, array $c, callable $role): void {
 
     // --- Responsable : planning, sessions (S5, E5, E7), salles et maintenance (E9) ---
     $app->group('/responsable', function (RouteCollectorProxy $g) use ($c): void {
+        $g->get('/cockpit', [$c['equipe'], 'cockpit']);
         $g->get('/sessions', [$c['equipe'], 'planning']);
         $g->get('/sessions/nouvelle', [$c['equipe'], 'nouvelleSession']);
         $g->post('/sessions', [$c['equipe'], 'creerSession']);
@@ -43,6 +44,12 @@ return static function (App $app, array $c, callable $role): void {
     // --- Game master -------------------------------------------------------------
     $app->get('/gm/sessions', [$c['equipe'], 'sessionsDuGameMaster'])
         ->add($role(['GAME_MASTER']));
+
+    // --- Incidents : déclaration par le game master (S6, maquette 10 Incident) --------
+    $app->get('/incidents/nouveau', [$c['incident'], 'formulaire'])
+        ->add($role(['GAME_MASTER', 'RESPONSABLE']));
+    $app->post('/incidents', [$c['incident'], 'declarer'])
+        ->add($role(['GAME_MASTER', 'RESPONSABLE']));
 
     // --- Administrateur ----------------------------------------------------------
     $app->get('/admin/comptes', [$c['equipe'], 'comptes'])

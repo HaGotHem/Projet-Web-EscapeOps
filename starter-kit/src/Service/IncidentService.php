@@ -20,6 +20,20 @@ final class IncidentService
     ) {
     }
 
+    /** Salles, chacune avec ses équipements affectés : choix du formulaire HTML (S6). */
+    public function sallesEtEquipements(): array
+    {
+        $parSalle = [];
+        foreach ($this->incidents->equipementsAffectes() as $e) {
+            $parSalle[(int) $e['id_salle']][] = $e;
+        }
+
+        return array_map(
+            fn (array $salle): array => $salle + ['equipements' => $parSalle[(int) $salle['id_salle']] ?? []],
+            $this->salles->all()
+        );
+    }
+
     public function liste(): array
     {
         return $this->incidents->liste();

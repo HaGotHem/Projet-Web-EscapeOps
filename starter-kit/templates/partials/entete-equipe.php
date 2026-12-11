@@ -8,8 +8,8 @@
 use App\View\Html;
 
 $liens = [
-    'RESPONSABLE' => ['/responsable/sessions' => 'Planning', '/responsable/sessions/nouvelle' => 'Nouvelle session', '/responsable/salles' => 'Salles & maintenance'],
-    'GAME_MASTER' => ['/gm/sessions' => 'Mes sessions'],
+    'RESPONSABLE' => ['/responsable/cockpit' => 'Cockpit', '/responsable/sessions' => 'Planning', '/responsable/sessions/nouvelle' => 'Nouvelle session', '/responsable/salles' => 'Salles & maintenance', '/incidents/nouveau' => 'Incidents'],
+    'GAME_MASTER' => ['/gm/sessions' => 'Mes sessions', '/incidents/nouveau' => 'Déclarer un incident'],
     'ADMIN' => ['/admin/comptes' => 'Comptes'],
 ][$utilisateur['role']] ?? [];
 
