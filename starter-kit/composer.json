@@ -30,7 +30,8 @@
       "php tests/saisie-incident.php"
     ],
     "test-bdd": [
-      "php tests/sql-avance.php"
+      "php tests/sql-avance.php",
+      "php tests/maintenance-bloquante.php"
     ]
   }
 }

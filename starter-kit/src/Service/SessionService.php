@@ -7,6 +7,7 @@ namespace App\Service;
 use App\Domain\Annulation;
 use App\Domain\Creneau;
 use App\Domain\EtatSession;
+use App\Domain\Maintenance;
 use App\Domain\RegleMetierException;
 use App\Domain\SaisieInvalide;
 use App\Domain\SaisieSession;
@@ -296,6 +297,16 @@ final class SessionService
         // E5 : pas de démarrage sans game master (doublé par le CHECK ck_session_gm en base)
         if ($vers === 'EN_COURS' && $session['id_game_master'] === null) {
             return 'Démarrage impossible : aucun game master n\'est affecté.';
+        }
+
+        // E9 + évolution EV-THO-01 : pas de démarrage dans une salle à contrôler.
+        // Le compteur vient de la procédure sp_bilan_salle, comme le badge de la fiche salle.
+        if ($vers === 'EN_COURS') {
+            $compteur = $this->salles->bilan((int) $session['id_salle'])['compteur'] ?? 0;
+            $raison = Maintenance::raisonRefusDemarrage($compteur, $session['nom_salle']);
+            if ($raison !== null) {
+                return $raison;
+            }
         }
 
         // Une session réservée ne s'annule pas directement : on annule d'abord la
