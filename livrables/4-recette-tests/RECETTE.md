@@ -81,7 +81,7 @@ $env:DB_NAME = "escapeops_restore"; php tests/sql-avance.php; Remove-Item Env:DB
 
 ## Non-régression après évolution
 
-Évolution EV-THO-01 ([AstrowareConception/BTS2-projets-web#9](https://github.com/AstrowareConception/BTS2-projets-web/issues/9)) : une salle à `CONTROLE_A_PREVOIR` ne démarre plus de session (`PRETE → EN_COURS` refusé) tant qu'un responsable n'a pas enregistré de contrôle. Commit `07f4bc4`.
+Évolution EV-THO-01 ([AstrowareConception/BTS2-projets-web#9](https://github.com/AstrowareConception/BTS2-projets-web/issues/9)) : une salle à `CONTROLE_A_PREVOIR` ne démarre plus de session (`PRETE → EN_COURS` refusé) tant qu'un responsable n'a pas enregistré de contrôle. Commit `8eba23f`.
 
 Tests ajoutés : 9/10 → démarrage autorisé, 10/10 et 11/10 → refus avec le nom de la salle et le compteur, contrôle → autorisé, 9 terminées + 1 annulée → autorisé, compteur propre à chaque salle, session refusée toujours `PRETE`, bouton désactivé avec le même motif (`tests/regles-e9.php`, `tests/maintenance-bloquante.php`).
 

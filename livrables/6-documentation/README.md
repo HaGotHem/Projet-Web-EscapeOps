@@ -7,7 +7,7 @@
 | ✔ | Critère | Vérification | Résultat obtenu | Date | Preuve |
 |---|---|---|---|---|---|
 | ☐ | Une personne extérieure installe et lance le projet | Faire suivre le README par un camarade | | | |
-| ☑ | L'incident est tracé : reproduction, cause, correction, test | Relire RAPPORT_INCIDENT.md | Deux cas reproduits (fin en retard, fin en avance), cause (fin prévue au lieu de fin réelle), correctif, tests qui échouaient avant | 11/12/2026 | [RAPPORT_INCIDENT.md](RAPPORT_INCIDENT.md), commit `07f4bc4` |
+| ☑ | L'incident est tracé : reproduction, cause, correction, test | Relire RAPPORT_INCIDENT.md | Deux cas reproduits (fin en retard, fin en avance), cause (fin prévue au lieu de fin réelle), correctif, tests qui échouaient avant | 11/12/2026 | [RAPPORT_INCIDENT.md](RAPPORT_INCIDENT.md), commit `8eba23f` |
 
 ## Contenu
 

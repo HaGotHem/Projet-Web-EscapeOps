@@ -66,7 +66,7 @@ Qui décide :
 
 - Tâche Q2 mise à jour dans Jalon : ☐
 - Changement enregistré dans Jalon (vue Changements) : ☐
-- Branche Git : `feature/ev-tho-01-maintenance-bloquante`, fusionnée dans `projet/escapeops` après les tests ☑ (commit `07f4bc4`, fusion `2023588`, 11/12/2026)
+- Branche Git : `feature/ev-tho-01-maintenance-bloquante`, fusionnée dans `projet/escapeops` après les tests ☑ (commit `8eba23f`, fusion `e2f4ea6`, 11/12/2026)
 - `roadmap.md` : Q2 précisé (EV-THO-01), ☑
 
 ## Réalisation (11/12/2026)

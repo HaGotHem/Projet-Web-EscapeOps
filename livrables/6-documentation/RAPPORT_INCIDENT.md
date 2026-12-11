@@ -88,4 +88,4 @@ Aucun changement de schéma. Le seuil, les annulées et le compteur par salle so
 ## 8. Commits / issue
 
 - Issue : [AstrowareConception/BTS2-projets-web#14](https://github.com/AstrowareConception/BTS2-projets-web/issues/14)
-- Commits : `07f4bc4` (correctif et tests, avec l'évolution EV-THO-01), fusionné dans `projet/escapeops` par `2023588`
+- Commits : `8eba23f` (correctif et tests, avec l'évolution EV-THO-01), fusionné dans `projet/escapeops` par `e2f4ea6`
