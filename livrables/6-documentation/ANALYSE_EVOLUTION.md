@@ -79,7 +79,7 @@ Réalisée comme prévu, sans écart de périmètre :
 
 ## 6. Communication
 
-- Commentaire de décision à publier sur le ticket [AstrowareConception/BTS2-projets-web#9](https://github.com/AstrowareConception/BTS2-projets-web/issues/9) : ☐
+- Commentaire de réalisation publié sur le ticket [AstrowareConception/BTS2-projets-web#9](https://github.com/AstrowareConception/BTS2-projets-web/issues/9#issuecomment-7614099878) le 11/12/2026 : ☑
 
   > Analyse faite (livrables/6-documentation/ANALYSE_EVOLUTION.md). Demande acceptée en version complète, prévue jeudi 26 (Q2, environ 2 h). Le démarrage d'une session (PRÉVUE/PRÊTE → EN_COURS) sera refusé côté serveur, avec le motif, dès que la salle a 10 sessions terminées depuis son dernier contrôle. Il redeviendra possible quand un responsable aura enregistré un contrôle. Les réservations restent enregistrées, l'API n'est pas concernée, et E5, E7 et E9 seront rejouées en non-régression.
 
