@@ -11,10 +11,10 @@ Le livrable comprend :
 
 | ✔ | Critère | Vérification | Résultat obtenu | Date | Preuve |
 |---|---|---|---|---|---|
-| ☐ | La base se reconstruit sur une base neuve | Exécuter les scripts versionnés sur une base vide | | | |
-| ☐ | Deux vues sont lues depuis PHP | Afficher le planning et le tableau de bord | | | |
-| ☐ | La procédure stockée est appelée depuis un repository | Afficher le bilan par salle (compteur E9) | | | |
-| ☐ | Le trigger métier se déclenche | Changer l'état d'une session et lire l'historique | | | |
+| ☑ | La base se reconstruit sur une base neuve | Exécuter les scripts versionnés sur une base vide | 001 à 004 + seed importés sans erreur sur une base vide ; `composer test-bdd` vert (56 + 15 vérifications) | 11/12/2026 | `starter-kit/database/README.md`, CI |
+| ☑ | Deux vues sont lues depuis PHP | Afficher le planning et le tableau de bord | `v_planning` lue par `SessionRepository` (planning, fiche session) ; `v_tableau_bord` lue par `SalleRepository::tableauDeBord()` pour le cockpit | 11/12/2026 | `../1-application/captures/2026-12-11_S6_cockpit.jpg` |
+| ☑ | La procédure stockée est appelée depuis un repository | Afficher le bilan par salle (compteur E9) | `SalleRepository::bilan()` appelle `sp_bilan_salle` : fiche salle, cockpit et blocage EV-THO-01. Corrigée pour INC-THO-01 (fin réelle) | 11/12/2026 | `tests/sql-avance.php`, `tests/maintenance-bloquante.php` |
+| ☑ | Le trigger métier se déclenche | Changer l'état d'une session et lire l'historique | Une ligne par changement d'état, rien sinon ; l'historique sert aussi au compteur E9 (date réelle de fin) | 11/12/2026 | `tests/sql-avance.php` |
 
 ## Objets SQL prévus
 

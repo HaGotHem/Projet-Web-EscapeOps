@@ -1,91 +1,41 @@
-# Starter Slim 4 + Medoo : premier trajet de bout en bout
+# EscapeOps — application (Slim 4 + Medoo)
 
-Ce starter est **un exemple pédagogique**, pas une solution prête pour la production.
+Code de l'application EscapeOps. Présentation, installation, comptes de démonstration et preuves : [README du projet](../README.md).
 
-```text
-HTTP → Slim → Controller → EquipmentService → EquipmentRepository → Medoo/PDO → SQL
-                    ├── HTML dans une vue PHP
-                    └── JSON dans l'API
+## Commandes
+
+```powershell
+composer install    # dépendances (verrouillées dans composer.lock)
+composer serve      # http://127.0.0.1:8080
+composer test       # règles et saisies, sans base
+composer test-bdd   # vues, procédure, trigger, cockpit, EV-THO-01, INC-THO-01 sur la vraie base (transaction annulée)
 ```
 
-Le nom d'équipement est validé **une seule fois dans le service**, quel que soit le canal. Medoo est une bibliothèque d'accès SQL au-dessus de PDO ; Slim est le micro-framework HTTP.
+## Arborescence
 
-## Préparer
+| Dossier | Contenu |
+|---|---|
+| `public/` | point d'entrée `index.php` (assemblage des dépendances), `router.php` pour `php -S` |
+| `config/settings.php` | lecture de l'environnement (`.env` ou variables réelles, les réelles d'abord) |
+| `routes/` | `web.php` (HTML, rôles) et `api.php` (JSON, authentification Basic) |
+| `src/Controller/` | vitrine, connexion, équipe (responsable, game master, admin), réservation, incident, API |
+| `src/Service/` | règles appliquées aux données : sessions (E5, E7, EV-THO-01), maintenance (E9, cockpit), réservations, incidents |
+| `src/Domain/` | règles pures, testables sans base : `Creneau` (E5), `Annulation` (E7), `Maintenance` (E9), `EtatSession`, validation des saisies |
+| `src/Repository/` | accès SQL (Medoo / PDO), aucune règle métier |
+| `src/Http/` | CSRF, middlewares de rôle et d'authentification API, entrée et sortie JSON |
+| `templates/` | vues PHP + Tailwind (maquettes de `livrables/5-conception/maquettes`) |
+| `database/` | migrations `001` à `004`, `seed.sql`, [README de la base](database/README.md) |
+| `tests/` | scripts de test PHP sans framework de test |
 
-Prérequis : PHP 8.2+, Composer, MySQL/MariaDB, extensions `pdo_mysql` et `mbstring`.
+## Routes principales
 
-Depuis `starter-kit` :
-
-```bash
-composer install
-```
-
-Copiez `.env.example` en `.env` (PowerShell : `Copy-Item .env.example .env`) puis configurez votre accès SQL.
-
-Créez la base `bts_web`, importez `database/schema.sql` puis `database/seed.sql`.
-
-Démarrez :
-
-```bash
-composer serve
-```
-
-Consultez :
-- http://127.0.0.1:8080/
-- http://127.0.0.1:8080/hello/Ada
-- http://127.0.0.1:8080/api/health
-- http://127.0.0.1:8080/api/equipment
-
-## Pourquoi ce petit exemple est intéressant
-
-- `GET /` : le serveur rend du HTML avec des données SQL.
-- `POST /equipment` : formulaire avec jeton anti-CSRF ; si valide, **303 See Other** vers GET ; sinon 403 ou 422.
-- `GET /api/equipment` : renvoie un **tableau JSON**, y compris si vide.
-- `GET /api/equipment/{id}` : 200 ou 404.
-- `POST /api/equipment` : distingue **415** (média), **400** (JSON mal formé / non objet), **422** (règle métier), **201 + Location** (création).
-
-Les routes API n'ouvrent pas de session PHP ; les routes HTML en utilisent une pour illustrer le CSRF.
-
-## Vérifier à la main
-
-```bash
-curl -i http://127.0.0.1:8080/api/equipment
-
-curl -i -X POST http://127.0.0.1:8080/api/equipment \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Oscilloscope","status":"AVAILABLE"}'
-
-curl -i -X POST http://127.0.0.1:8080/api/equipment \
-  -H "Content-Type: application/json" \
-  -d '{"name":" "}'
-
-curl -i -X POST http://127.0.0.1:8080/api/equipment \
-  -H "Content-Type: text/plain" \
-  -d 'test'
-```
-
-## Tester automatiquement sans BDD
-
-```bash
-composer test
-```
-
-Le script `tests/http-input.php` vérifie quatre scénarios du **contrat JSON** (succès, 415, 400 malformé, 400 corps non objet). La CI GitHub Actions le lance également. Ces tests ne remplacent pas un test complet de réservation, de droits ou d'intégration SQL : **il vous appartient de les écrire dans votre réalisation**.
-
-## Deux limites importantes
-
-**Aucune authentification utilisateur n'est fournie.** Le formulaire HTML est protégé par un jeton CSRF mais reste public ; l'API d'écriture est également publique. Le starter ne doit **jamais être mis en production tel quel**.
-
-Il ne contient pas vos règles métier, votre propre modèle de données, ni des tests de vos parcours. Ce travail est celui des étudiants.
-
-## Pour l'adapter
-
-1. Créez les classes du domaine de votre sujet.
-2. Construisez le schéma relationnel et les données de test.
-3. Remplacez le repository des équipements par vos repositories.
-4. Portez les règles dans les modèles/services.
-5. Conservez la séparation des routes HTML et JSON.
-6. Ajoutez **authentification, autorisations, tests et déploiement**.
-7. Vérifiez que votre propre code respecte les cours.
-
-**Compléments :** [Slim](../docs/17-slim-pratique.md), [Medoo](../docs/18-medoo-pratique.md), [association des deux](../docs/19-slim-medoo-ensemble.md), [correspondance avec les cours](../docs/24-ponts-avec-les-cours.md).
+| Route | Rôle | Écran |
+|---|---|---|
+| `GET /`, `GET /salles/{id}`, `/reserver/{id}` | public | vitrine, fiche salle, réservation |
+| `GET /responsable/cockpit` | responsable | tableau de bord du jour (S6) |
+| `/responsable/sessions…` | responsable | planning, création, fiche session, états, game master, annulation |
+| `/responsable/salles…` | responsable | maintenance E9, enregistrement d'un contrôle |
+| `/incidents/nouveau`, `POST /incidents` | game master, responsable | déclaration d'incident |
+| `GET /gm/sessions` | game master | mes sessions |
+| `GET /admin/comptes` | administrateur | comptes |
+| `/api/…` | voir [docs/api.md](../docs/api.md) | API JSON |

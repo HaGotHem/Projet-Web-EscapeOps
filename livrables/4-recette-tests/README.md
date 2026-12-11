@@ -14,9 +14,9 @@ Le cahier lui-même est dans [RECETTE.md](RECETTE.md).
 
 | ✔ | Critère | Vérification | Résultat obtenu | Date | Preuve |
 |---|---|---|---|---|---|
-| ☐ | Chaque règle contractuelle a un cas positif, un cas négatif et un cas limite | Relire RECETTE.md avec les critères de réussite | | | |
-| ☐ | Les tests de non-régression passent après l'évolution | Rejouer les tests E5, E7 et E9 | | | |
-| ☐ | La restauration de la base est vérifiée | Restaurer un dump sur une base neuve | | | |
+| ☑ | Chaque règle contractuelle a un cas positif, un cas négatif et un cas limite | Relire RECETTE.md avec les critères de réussite | T01 à T13 OK (T05 par test unitaire) | 11/12/2026 | [RECETTE.md](RECETTE.md), [recette-http.sh](recette-http.sh) |
+| ☑ | Les tests de non-régression passent après l'évolution | Rejouer les tests E5, E7 et E9 | `composer test` et `composer test-bdd` verts ; recette HTTP 18 OK / 0 KO | 11/12/2026 | RECETTE.md, sections non-régression |
+| ☑ | La restauration de la base est vérifiée | Restaurer un dump sur une base neuve | Dump restauré dans `escapeops_restore` : mêmes lignes, vues, procédure, trigger ; tests verts ; T01 rejoué | 11/12/2026 | RECETTE.md, section sécurité et sauvegarde |
 
 ## Preuves attendues par tâche
 

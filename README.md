@@ -1,81 +1,153 @@
-# BTS SIO SLAM — Semaine intensive « Projet Web »
+# EscapeOps — Les Archives Obscures
 
-**Du lundi 23 au vendredi 27 novembre 2026 — 6 étudiants, 3 sujets, 6 réalisations individuelles possibles.**
+Application web d'exploitation d'un escape game de trois salles. Projet de la semaine « Projet Web » du BTS SIO SLAM, réalisation individuelle de Thomas (GitHub : HaGotHem). Version **v1.0.0**.
 
-Vous ne réalisez pas un exercice PHP déguisé : vous répondez à une **commande professionnelle fictive**, avec des utilisateurs, un problème concret, des règles métier qui changent réellement le comportement du logiciel et une livraison défendable au BTS.
+> Le brief d'origine de la semaine (sujets, règles, cours) reste dans [docs/00-demarrage.md](docs/00-demarrage.md) et [sujets/escapeops.md](sujets/escapeops.md).
 
-## Votre mission : choisissez votre univers
+## Présentation
 
-| Sujet | Client et défi | Ce qui peut être amusant |
+*Les Archives Obscures* exploite trois salles : le Cabinet des Ombres, la Crypte de l'Archiviste et le Laboratoire Interdit. Avant EscapeOps, le planning tenait sur un tableau, l'affectation des game masters se faisait de tête et le compteur de maintenance sur papier.
+
+| Utilisateur | Ce qu'il fait dans EscapeOps |
+|---|---|
+| Groupe de joueurs (sans compte) | consulte les salles et les créneaux libres, réserve, reçoit un code `AO-XXXXXXXX` |
+| Responsable d'exploitation | pilote la journée (cockpit), crée les sessions, affecte les game masters, fait avancer les sessions, annule les réservations, enregistre les contrôles de maintenance |
+| Game master | consulte ses sessions, déclare un incident |
+| Administrateur | consulte les comptes |
+
+## Fonctionnalités
+
+- **Vitrine publique :** salles, fiche salle, créneaux libres ou réservés, réservation d'un groupe avec contrôle de capacité.
+- **Connexion et rôles :** mots de passe hachés, CSRF sur tous les formulaires, droits vérifiés côté serveur (403).
+- **Cockpit du responsable :** tuiles du jour, état de chaque salle (vue SQL `v_tableau_bord`), sessions du jour.
+- **Planning et sessions :** création (salle libre, remise en état respectée), cycle `PREVUE → PRETE → EN_COURS → TERMINEE` ou `ANNULEE`, affectation du game master.
+- **Maintenance :** compteur par salle, badge `CONTROLE_A_PREVOIR`, enregistrement d'un contrôle, historique.
+- **Incidents :** formulaire du game master, et l'API JSON.
+- **API JSON :** salles, sessions, affectation d'un game master, incidents. Contrat dans [docs/api.md](docs/api.md).
+
+## Règles métier retenues
+
+### Contractuelles
+
+| Règle | Comportement | Preuve |
 |---|---|---|
-| [**Backstage**](sujets/backstage.md) | festival associatif : bénévoles, activités, matériel, incidents | sauver le programme avant l'ouverture |
-| [**RepairLab**](sujets/repairlab.md) | FabLab : équipements, réservations et interventions | décider si une machine peut être utilisée |
-| [**EscapeOps**](sujets/escapeops.md) | escape game : salles, sessions et exploitation | gérer la crise juste avant l'arrivée des joueurs |
+| **E5** — un game master ne se dédouble pas | affectation refusée si le game master anime déjà une session qui chevauche (créneaux jointifs acceptés) ; pas de démarrage sans game master | [FICHE_E5](livrables/5-conception/regles/FICHE_E5.md), `tests/regles-e5.php`, T01 à T03 |
+| **E7** — annuler au bon moment | annulation au moins 24 h avant le début : `SANS_FRAIS`, sinon `TARDIVE` | [FICHE_E7](livrables/5-conception/regles/FICHE_E7.md), `tests/regles-e7.php`, T04 à T06 |
+| **E9** — maintenance après dix parties | à 10 sessions terminées depuis le dernier contrôle : `CONTROLE_A_PREVOIR` ; les annulées ne comptent pas ; un contrôle remet à zéro. **Évolution EV-THO-01 :** à 10/10, une nouvelle session ne démarre plus avant le contrôle | [FICHE_E9](livrables/5-conception/regles/FICHE_E9.md), `tests/regles-e9.php`, `tests/maintenance-bloquante.php`, T07 à T13 |
 
-Chaque sujet contient un **socle métier précis** et **10 règles personnalisables**.
+### Extensions
 
-### La personnalisation
+Réservées dans [docs/CHOIX_REGLES.md](docs/CHOIX_REGLES.md). Elles passaient après le socle et les trois règles contractuelles.
 
-**Nouveau — SQL avancé obligatoire :** en plus des trois règles contractuelles, chaque projet doit comporter **au moins un trigger métier, une procédure stockée appelée depuis un repository PHP et deux vues SQL réellement exploitées dans l'application**. Les créations et évolutions de ces objets doivent être **versionnées et reproductibles** dans le dépôt de l'étudiant. Il s'agit d'exigences transversales intégrables aux fonctionnalités existantes, pas de règles contractuelles supplémentaires. [Lire la clause complète et les exemples Slim/Medoo](docs/27-sql-avance-dans-le-projet.md).
+- **E10, checklist avant ouverture :** non réalisée, présentée comme piste.
+- **E4, temps de remise en état entre deux sessions :** couverte en partie par le socle. On ne crée pas une session sur une salle encore en remise en état (`remise_etat_min`).
+- **E3, groupe de 2 à 6 joueurs :** couverte en partie par le socle. Une réservation hors de la capacité de la salle est refusée (422).
 
+## Stack
 
-Vous réservez **3 règles contractuelles à développer et démontrer** et **3 extensions choisies et priorisées**. Le triplet contractuel est unique pour un sujet donné. Une extension terminée est un objectif appréciable, mais **le socle, les trois contractuelles, les tests et la livraison passent avant**. Consultez la [procédure de choix](docs/03-selection-regles.md).
+PHP 8.2+ (testé en 8.5), Slim 4, Medoo 2 sur PDO, phpdotenv, MariaDB 10.2.1+ / MySQL 8.0.16+ (testé avec MariaDB 13.0), Tailwind CSS v4 (version navigateur). Aucune étape de build front.
 
-## Démarrage — votre chemin le plus court
-
-1. [Lire le brief du lundi](docs/00-demarrage.md).
-2. [Choisir votre combinaison](docs/03-selection-regles.md) et une scène de démo qui vous motive.
-3. [Créer les maquettes](docs/04-maquettes.md) et le modèle de données.
-4. [Démarrer le starter Slim + Medoo](starter-kit/README.md) pour comprendre les couches.
-5. [Avancer par jalons du lundi au vendredi](docs/25-parcours-et-jalons.md).
-6. [Écrire les tests et préparer votre démonstration](docs/26-tests-et-demonstration.md).
-7. [Constituer vos preuves BTS](docs/10-preuves-bts.md).
-
-### Vous êtes perdu ou en avance ?
-
-- [Chronologie avec feux vert/orange/rouge et travail à la maison](docs/25-parcours-et-jalons.md)
-- [Dépannage technique](docs/22-depannage-technique.md)
-- [Bonnes pratiques et tests](docs/07-tests-securite.md)
-- [Bonus pertinents](docs/12-bonus.md)
-- [Checklist finale](docs/13-checklist.md)
-
-## Ce que vous connaissez déjà
-
-Les cours PHP, données persistantes, MVC et REST ont été utilisés pour calibrer le projet, désormais complété par le module SQL avancé. [**Table de correspondance cours → réalisation (pages précises)**](docs/24-ponts-avec-les-cours.md).
-
-- PHP interactif : GET/POST, formulaires, sessions, cookies, CSRF, PRG.
-- Données persistantes : SQL, PDO, CRUD, contraintes, jointures, transactions, sécurité.
-- MVC/Slim : routeur, modèle, contrôleur, repository, vue, Composer, PSR-7.
-- REST : ressources, JSON, méthodes, statuts, Richardson, contrat et tests.
-- SQL avancé : vues, procédures stockées et triggers, **appliqués concrètement dans les repositories et la base**.
-
-**Medoo est le complément documentaire** proposé par le dépôt pour appliquer le PDO déjà appris. Vous n'avez pas à apprendre un frontend JS complet, une architecture microservices ou HATEOAS pour réussir.
-
-## Kit technique & documentation
-
-- [Starter exécutable](starter-kit/README.md)
-- [Exigences SQL avancé et versionnement](docs/27-sql-avance-dans-le-projet.md)
-- [Cadre technique commun](docs/01-cadre-technique.md)
-- [Slim 4 pratique](docs/17-slim-pratique.md)
-- [Medoo pratique](docs/18-medoo-pratique.md)
-- [Slim + Medoo ensemble](docs/19-slim-medoo-ensemble.md)
-- [Recettes de code](docs/20-recettes-code.md)
-- [Ressources officielles](docs/21-ressources-externes.md)
-- [Étendre le starter](docs/23-tutoriel-etendre-starter.md)
-- [API REST](docs/06-api-rest.md)
-
-Le trajet métier à savoir expliquer :
+## Architecture
 
 ```text
-HTTP → Slim → Controller → domaine / Service → Repository → Medoo/PDO → SQL
-                               │
-                               └── vue HTML ou réponse API JSON
+HTTP → Slim (routes/web.php, routes/api.php) → middlewares (rôle, auth Basic API, CSRF)
+     → Controller → Service (règles métier) + Domain (règles pures, testables sans base)
+     → Repository → Medoo / PDO → MariaDB (tables, vues, procédure, trigger)
+                          └── vue PHP (templates/) ou réponse JSON
 ```
 
-## Votre livraison
+- `src/Domain/` : règles pures (`Creneau` pour E5, `Annulation` pour E7, `Maintenance` pour E9 et EV-THO-01, validation des saisies).
+- `src/Service/` : orchestration des règles avec les données. HTML et API passent par les mêmes services.
+- `src/Repository/` : SQL seulement, aucune décision métier.
 
-Un dépôt personnel propre, des maquettes, un MCD/MLD, une application sécurisée, une base et son jeu d'essai, ses vues/procédure/trigger versionnés et utilisés, une petite API, **3 règles testées**, une évolution et un incident traités, une recette, une documentation de déploiement et une démonstration personnelle.
+## Installation
 
-La [grille E4/E5](docs/14-correspondance-bts.md) aide à identifier les **preuves possibles**, sans attribuer automatiquement une compétence parce qu'une fonctionnalité existe.
+Prérequis : PHP 8.2+ avec `pdo_mysql` et `mbstring`, Composer, MariaDB ou MySQL.
 
-**La règle d'or : vous devez pouvoir expliquer et démontrer personnellement ce que votre logiciel fait — surtout quand il refuse une action.**
+```powershell
+git clone https://github.com/HaGotHem/Projet-Web-EscapeOps.git
+cd Projet-Web-EscapeOps\starter-kit
+composer install
+Copy-Item .env.example .env
+```
+
+Dans `.env`, renseigner l'accès à la base (`DB_HOST`, `DB_NAME=escapeops`, `DB_USER`, `DB_PASSWORD`). Le fichier `.env` est ignoré par Git : aucun secret n'est publié.
+
+Pour une démonstration ou une mise en ligne : `APP_ENV=prod` et `APP_DEBUG=false`. Le menu de connexion rapide (debug) disparaît alors et les erreurs ne montrent plus de trace. Une variable de l'environnement réel (hébergeur, CI) l'emporte sur le `.env`.
+
+## Base de données
+
+Construction complète : schéma, vues, procédure, trigger, puis données de démonstration. Depuis `starter-kit/`, dans PowerShell :
+
+```powershell
+& "C:\Program Files\MariaDB 13.0\bin\mariadb.exe" -u root -p --default-character-set=utf8mb4 -e "DROP DATABASE IF EXISTS escapeops; CREATE DATABASE escapeops CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; USE escapeops; SOURCE database/migrations/001_schema.sql; SOURCE database/migrations/002_vues.sql; SOURCE database/migrations/003_procedures.sql; SOURCE database/migrations/004_triggers.sql; SOURCE database/seed.sql;"
+```
+
+- Les dates du seed sont **relatives au moment de l'import** : il faut le rejouer le matin de la démonstration.
+- `002` à `004` se rejouent seuls sur une base existante, sans perte de données (après le correctif de l'incident INC-THO-01, réappliquer `003_procedures.sql`).
+- Objets SQL avancés et usage dans le code : [starter-kit/database/README.md](starter-kit/database/README.md).
+
+## Utilisation
+
+```powershell
+composer serve
+```
+
+Puis ouvrir http://127.0.0.1:8080/. Comptes de démonstration (fictifs), mot de passe commun `demo-escapeops-2026` :
+
+| Compte | Rôle | Page d'accueil |
+|---|---|---|
+| camille.roux@archives-obscures.example | Responsable | /responsable/cockpit |
+| lea.martin@archives-obscures.example | Game master | /gm/sessions |
+| admin@archives-obscures.example | Administrateur | /admin/comptes |
+
+Le seed prépare une situation pour chaque règle : session 26 (E5), réservations AO-ARCHIMED et AO-INSOMNIA (E7), Laboratoire Interdit à 9/10 (E9). Le scénario complet est dans [DEMONSTRATION.md](livrables/6-documentation/DEMONSTRATION.md).
+
+## Tests
+
+```powershell
+composer test       # règles et saisies, sans base : E5, E7, E9 + EV-THO-01, S4/S5, JSON, incidents
+composer test-bdd   # sur la vraie base, dans une transaction annulée : vues, procédure, trigger, cockpit, EV-THO-01, INC-THO-01
+```
+
+Recette HTTP de bout en bout (T01 à T13 et les contrôles de sécurité), sur une base neuve, site lancé, depuis Git Bash :
+
+```bash
+bash livrables/4-recette-tests/recette-http.sh
+```
+
+La CI GitHub Actions ([.github/workflows/starter-kit-check.yml](.github/workflows/starter-kit-check.yml)) construit la base, lance les deux suites et parcourt le site en HTTP.
+
+## API
+
+Contrat : [docs/api.md](docs/api.md). Lecture publique (`/api/salles`, `/api/sessions`). Écriture et données internes avec authentification Basic et rôle (`/api/incidents`, `/api/sessions/{id}/game-master`). Requêtes de test : [livrables/3-api](livrables/3-api/).
+
+## Déploiement
+
+Hébergement PHP classique : la racine web est `starter-kit/public/` et toutes les requêtes passent par `index.php`. Variables d'environnement : celles de `.env.example`, avec `APP_ENV=prod` et `APP_DEBUG=false`. Base : construction ci-dessus sans le seed. Sauvegarde et restauration (`mariadb-dump --routines --triggers`) : procédure vérifiée dans [RECETTE.md](livrables/4-recette-tests/RECETTE.md#sécurité-et-sauvegarde-v2).
+
+## Documentation et preuves
+
+Tout est rangé dans [livrables/](livrables/) :
+
+- choix des règles : [docs/CHOIX_REGLES.md](docs/CHOIX_REGLES.md)
+- maquettes, MCD/MLD, fiches règles : [livrables/5-conception](livrables/5-conception/)
+- base de données : [livrables/2-base-de-donnees](livrables/2-base-de-donnees/)
+- API : [livrables/3-api](livrables/3-api/)
+- recette, sécurité, sauvegarde : [livrables/4-recette-tests/RECETTE.md](livrables/4-recette-tests/RECETTE.md)
+- évolution EV-THO-01 : [ANALYSE_EVOLUTION.md](livrables/6-documentation/ANALYSE_EVOLUTION.md)
+- incident INC-THO-01 : [RAPPORT_INCIDENT.md](livrables/6-documentation/RAPPORT_INCIDENT.md)
+- démonstration : [DEMONSTRATION.md](livrables/6-documentation/DEMONSTRATION.md)
+- captures datées : [livrables/1-application/captures](livrables/1-application/captures/)
+
+## Limites connues
+
+- Pas de paiement ni d'e-mail : le code de réservation s'affiche à l'écran.
+- Pas d'écran de gestion des comptes (l'administrateur les consulte) ni de clôture d'un incident depuis le site.
+- Une session peut démarrer avant son heure prévue. C'est un choix d'exploitation, et le compteur E9 utilise la fin réelle (INC-THO-01).
+- Extension E10 non réalisée.
+- Tailwind est chargé depuis un CDN : il faut une connexion Internet pour la mise en forme.
+
+## Auteur
+
+Thomas (GitHub : HaGotHem) — BTS SIO SLAM, 2026.

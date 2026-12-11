@@ -66,8 +66,16 @@ Qui décide :
 
 - Tâche Q2 mise à jour dans Jalon : ☐
 - Changement enregistré dans Jalon (vue Changements) : ☐
-- Branche Git : `feature/ev-tho-01-maintenance-bloquante`, fusionnée dans `projet/escapeops` après les tests
+- Branche Git : `feature/ev-tho-01-maintenance-bloquante`, fusionnée dans `projet/escapeops` après les tests ☑ (commit `07f4bc4`, fusion `2023588`, 11/12/2026)
 - `roadmap.md` : Q2 précisé (EV-THO-01), ☑
+
+## Réalisation (11/12/2026)
+
+Réalisée comme prévu, sans écart de périmètre :
+- `Maintenance::raisonRefusDemarrage()` (domaine), appelée par `SessionService::raisonDeRefus()` après le contrôle E5. Le compteur vient de la procédure `sp_bilan_salle` (Q1), donc une seule source de calcul ;
+- bouton « Démarrer » désactivé avec le motif, ligne « Le démarrage des sessions est bloqué jusqu'au contrôle » sur la fiche salle, et rappel dans le cockpit ;
+- tests : 7 cas dans `tests/regles-e9.php`, 15 vérifications de bout en bout dans `tests/maintenance-bloquante.php` ; recette T12 et T13 OK ; E5, E7 et E9 rejouées sans régression (voir [RECETTE.md](../4-recette-tests/RECETTE.md)) ;
+- l'incident INC-THO-01, arrivé ensuite sur le même compteur, a été corrigé dans le même lot : la fin réelle de la partie au lieu de la fin prévue (voir [RAPPORT_INCIDENT.md](RAPPORT_INCIDENT.md)).
 
 ## 6. Communication
 

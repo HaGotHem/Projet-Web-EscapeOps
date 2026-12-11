@@ -23,10 +23,10 @@ Il rassemble :
 | Choix des règles | [../../docs/CHOIX_REGLES.md](../../docs/CHOIX_REGLES.md) | C1 | ☑ rédigé · ☐ validé par l'enseignant |
 | Maquettes des 8 écrans (13 artboards) | [maquettes/](maquettes/) | C2 | ☑ rédigé · ☐ validé par l'enseignant |
 | MCD / MLD | [modelisation/](modelisation/) | C3 | ☑ rédigé · ☐ validé par l'enseignant |
-| Contrat d'API | `docs/api.md` du dépôt | C4 | ☐ |
-| Fiche E5 | [regles/FICHE_E5.md](regles/FICHE_E5.md) | R1 | ☐ |
-| Fiche E7 | [regles/FICHE_E7.md](regles/FICHE_E7.md) | R2 | ☐ |
-| Fiche E9 | [regles/FICHE_E9.md](regles/FICHE_E9.md) | R3 | ☐ |
+| Contrat d'API | `docs/api.md` du dépôt | C4 | ☑ rédigé |
+| Fiche E5 | [regles/FICHE_E5.md](regles/FICHE_E5.md) | R1 | ☑ rédigé |
+| Fiche E7 | [regles/FICHE_E7.md](regles/FICHE_E7.md) | R2 | ☑ rédigé |
+| Fiche E9 | [regles/FICHE_E9.md](regles/FICHE_E9.md) | R3 | ☑ rédigé |
 
 ## Maquettes : écrans à couvrir
 

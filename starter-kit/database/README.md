@@ -87,3 +87,10 @@ Mot de passe de tous les comptes (fictif) : `demo-escapeops-2026`
 - 001 à 004 puis le seed s'importent sans erreur sur une base vide (`escapeops_q1`).
 - `CALL sp_bilan_salle(1)`, `(2)`, `(3)` donnent 4, 6 et 9, comme le calcul PHP.
 - `composer test-bdd` : 50 vérifications vertes (vues, procédure, trigger, scénario PREVUE → PRETE → EN_COURS → TERMINEE, annulation ignorée, contrôle qui remet à zéro).
+
+## Correctif INC-THO-01 et vérifications (11/12/2026)
+
+- `sp_bilan_salle` compte une session comme finie à la date réelle de son passage à `TERMINEE` (lue dans `historique_session`), et non plus à son heure de fin prévue. Sans historique (sessions du seed), l'heure prévue sert de repli. Sur une base existante, réappliquer `003_procedures.sql`. Détail : [RAPPORT_INCIDENT.md](../../livrables/6-documentation/RAPPORT_INCIDENT.md).
+- `composer test-bdd` lance aussi `tests/maintenance-bloquante.php` : 15 vérifications (évolution EV-THO-01 et incident INC-THO-01), sur des salles créées pour le test dans une transaction annulée.
+- Base neuve : 001 à 004 + seed importés sans erreur ; `CALL sp_bilan_salle(1..3)` donne 4, 6 et 9 ; `composer test-bdd` vert (56 + 15).
+- Sauvegarde et restauration : `mariadb-dump --routines --triggers --single-transaction`, restauré dans une base neuve, objets et lignes identiques (voir [RECETTE.md](../../livrables/4-recette-tests/RECETTE.md)).

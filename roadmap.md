@@ -1,6 +1,6 @@
 # Roadmap EscapeOps — tâches restantes
 
-Point au **mercredi 25 novembre 2026**. Release **v1.0.0 le vendredi 27 novembre**.
+Point au **vendredi 11 décembre 2026** : toutes les tâches contractuelles sont faites. Release **v1.0.0** (prévue le 27 novembre, livrée le 11 décembre).
 Les statuts officiels restent dans Jalon. Cette liste sert à suivre la fin de semaine.
 
 Déjà fait : C1, C2, C3 (choix des règles, maquettes, MCD/MLD), S1, S2, S3, S4, S5 (dépôt, base, vitrine, connexion et rôles, sessions et réservations), et la fiche salle publique.
@@ -31,33 +31,37 @@ Jalon du soir : 🟢 3 règles + API · 🟠 2 règles + socle stable · 🔴 mo
 
 Jalon du soir : l'évolution et l'incident sont traçables, les trois règles restent stables.
 
-- [ ] **Q1 · Créer les 2 vues, la procédure stockée et le trigger** — 4 h
+- [x] **Q1 · Créer les 2 vues, la procédure stockée et le trigger** — 4 h
   - Vue planning, vue tableau de bord, procédure de bilan par salle (compteur E9), trigger d'historique des sessions.
   - Preuves : `database/` dans Git + test de reconstruction sur base neuve.
-- [ ] **S6 · Cockpit du responsable et saisie d'incident** — 2 h (+ 1 h 30 pour les incidents)
+- [x] **S6 · Cockpit du responsable et saisie d'incident** — 2 h (+ 1 h 30 pour les incidents)
   - Tableau de bord sur la vue SQL (maquette 05) ; formulaire d'incident du game master (maquette 10).
   - La saisie d'incident n'a pas encore de tâche dans Jalon : à y ajouter.
+  - Fait : `/responsable/cockpit` et `/incidents/nouveau`, captures `2026-12-11_S6_*`.
   - Preuve : capture du tableau de bord.
-- [ ] **Q2 · Implémenter l'évolution et rejouer la non-régression** — 3 h (estimé 2 h)
+- [x] **Q2 · Implémenter l'évolution et rejouer la non-régression** — 3 h (estimé 2 h)
   - EV-THO-01 : refuser `PRETE → EN_COURS` quand la salle est à 10/10 (E9) ; un contrôle du responsable débloque.
   - Tests 9 / 10 / 11 / remise à zéro / annulée ignorée ; recette T12-T13 ; capture du refus puis du retour à la normale.
   - Après Q1 si possible, pour lire le compteur de la procédure « bilan par salle ».
   - Preuves : commit + résultats des tests.
-- [ ] **Q3 · Corriger l'incident et rédiger le rapport** — 2 h
+- [x] **Q3 · Corriger l'incident et rédiger le rapport** — 2 h
   - Preuve : `livrables/6-documentation/RAPPORT_INCIDENT.md`.
+  - INC-THO-01 (AstrowareConception/BTS2-projets-web#14) : le compteur comparait l'heure de fin prévue ; corrigé pour utiliser la fin réelle (historique du trigger).
 
 ## Vendredi 27 — livrer, ne plus ajouter
 
-- [ ] **V1 · Dérouler la recette des règles E5, E7 et E9** — 2 h
+- [x] **V1 · Dérouler la recette des règles E5, E7 et E9** — 2 h
   - Preuve : `livrables/4-recette-tests/RECETTE.md` (T01 à T11).
-- [ ] **V2 · Vérifier la sécurité et la sauvegarde / restauration** — 1 h
+- [x] **V2 · Vérifier la sécurité et la sauvegarde / restauration** — 1 h
   - Preuve : section sécurité de `RECETTE.md`.
   - Mettre `APP_ENV=prod` et `APP_DEBUG=false` sur la démo : le menu debug disparaît.
-- [ ] **V3 · Rédiger le README et l'installation** — 2 h
-- [ ] **V4 · Publier la release v1.0.0 et préparer la démo** — 1 h
+- [x] **V3 · Rédiger le README et l'installation** — 2 h
+- [x] **V4 · Publier la release v1.0.0 et préparer la démo** — 1 h
   - Preuves : release GitHub + `livrables/6-documentation/DEMONSTRATION.md` (démo de 5 à 7 minutes).
 
 ## Extensions (seulement si tout le reste est stable)
+
+Non réalisées, présentées à l'oral comme pistes. E4 et E3 sont déjà couvertes en partie par le socle (remise en état à la création d'une session, capacité à la réservation).
 
 - [ ] X1 · E10 : checklist avant ouverture — 2 h
 - [ ] X2 · E4 : 20 minutes entre deux sessions — 2 h
