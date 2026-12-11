@@ -5,20 +5,22 @@ declare(strict_types=1);
 /**
  * Une variable peut venir du .env chargé par phpdotenv ou de l'environnement
  * réel du processus (CI, Docker, hébergement).
+ * L'environnement réel passe en premier (getenv) : phpdotenv ne l'écrit pas, et
+ * sous `php -S` il ne le voit pas dans $_SERVER, donc sans cet ordre le .env
+ * l'emporterait (ex. APP_ENV=prod ignoré, menu debug visible).
  * Ne jamais supposer que variables_order expose toujours $_ENV.
  */
 $env = static function (string $name, mixed $default = null): mixed {
+    $value = getenv($name);
+    if ($value !== false) {
+        return $value;
+    }
+
     if (array_key_exists($name, $_ENV)) {
         return $_ENV[$name];
     }
 
-    if (array_key_exists($name, $_SERVER)) {
-        return $_SERVER[$name];
-    }
-
-    $value = getenv($name);
-
-    return $value === false ? $default : $value;
+    return array_key_exists($name, $_SERVER) ? $_SERVER[$name] : $default;
 };
 
 $bool = static function (string $name, bool $default = false) use ($env): bool {
