@@ -46,6 +46,9 @@ $numero = 0;
                 <?= $compteur ?><span class="text-2xl text-texte-doux">/<?= $seuil ?></span>
             </p>
             <p class="text-texte-doux">sessions terminées depuis le dernier contrôle</p>
+            <?php if ($alerte): ?>
+                <p class="mt-2 text-sm font-semibold text-[#5B2E9A]">Le démarrage des sessions est bloqué jusqu'au contrôle.</p>
+            <?php endif; ?>
 
             <div class="mt-4 flex gap-1" aria-hidden="true">
                 <?php for ($i = 0; $i < $seuil; $i++): ?>

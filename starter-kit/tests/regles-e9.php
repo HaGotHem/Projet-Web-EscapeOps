@@ -61,4 +61,23 @@ verifier(Maintenance::compter($apres, $controle) === 3, '3 sessions après le co
 $pile = [['etat_session' => 'TERMINEE', 'fin_session' => '2026-11-10 23:00:00']];
 verifier(Maintenance::compter($pile, $controle) === 0, 'session finie à l\'heure du contrôle : non comptée');
 
+// Évolution EV-THO-01 : à 10, le démarrage d'une nouvelle session est refusé
+verifier(Maintenance::raisonRefusDemarrage(9, 'Le Laboratoire Interdit') === null, 'EV-THO-01 : 9/10, la 10e session peut démarrer');
+$refus = Maintenance::raisonRefusDemarrage(10, 'Le Laboratoire Interdit');
+verifier($refus !== null, 'EV-THO-01 : 10/10, démarrage refusé');
+verifier(str_contains((string) $refus, 'Le Laboratoire Interdit') && str_contains((string) $refus, '10 sessions'), 'EV-THO-01 : le motif nomme la salle et le compteur');
+verifier(str_contains((string) $refus, 'contrôle'), 'EV-THO-01 : le motif dit quoi faire');
+verifier(Maintenance::raisonRefusDemarrage(11, 'X') !== null, 'EV-THO-01 : 11/10, toujours refusé');
+verifier(Maintenance::raisonRefusDemarrage(0, 'X') === null, 'EV-THO-01 : après un contrôle (0), démarrage autorisé');
+verifier(Maintenance::raisonRefusDemarrage(Maintenance::compter($avecAnnulee, null), 'X') === null, 'EV-THO-01 : 9 terminées + 1 annulée, démarrage autorisé');
+
+// Incident INC-THO-01 : on compte à la date réelle de fin (termine_le) quand on la connaît
+$controle = new DateTimeImmutable('2026-11-10 18:00:00');
+$enRetard = [['etat_session' => 'TERMINEE', 'fin_session' => '2026-11-10 17:00:00', 'termine_le' => '2026-11-10 18:30:00']];
+verifier(Maintenance::compter($enRetard, $controle) === 1, 'INC-THO-01 : session finie en retard, après le contrôle : comptée');
+$enAvance = [['etat_session' => 'TERMINEE', 'fin_session' => '2026-11-10 19:00:00', 'termine_le' => '2026-11-10 17:30:00']];
+verifier(Maintenance::compter($enAvance, $controle) === 0, 'INC-THO-01 : session finie avant le contrôle (fin prévue après) : non comptée');
+$sansHistorique = [['etat_session' => 'TERMINEE', 'fin_session' => '2026-11-10 19:00:00', 'termine_le' => null]];
+verifier(Maintenance::compter($sansHistorique, $controle) === 1, 'INC-THO-01 : sans date réelle, on garde la fin prévue');
+
 echo "Règle E9 : {$total} vérifications vertes.\n";

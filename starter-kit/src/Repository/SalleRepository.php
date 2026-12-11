@@ -76,22 +76,29 @@ final class SalleRepository
 
     /**
      * E9 : sessions terminées ou annulées de la salle, finies après $depuis (toutes si null).
+     * termine_le = date réelle du passage à TERMINEE (historique du trigger), null sans historique ;
+     * « finie » se lit sur termine_le, sinon sur l'heure de fin prévue (incident INC-THO-01).
      * Le repository ne compte pas : c'est Maintenance::compter() qui applique la règle.
      */
     public function sessionsFinies(int $idSalle, ?string $depuis): array
     {
-        $filtre = $depuis === null ? '' : 'AND s.fin_session > :depuis';
+        $filtre = $depuis === null ? '' : 'WHERE COALESCE(f.termine_le, f.fin_session) > :depuis';
         $parametres = [':salle' => $idSalle] + ($depuis === null ? [] : [':depuis' => $depuis]);
 
         $sql = "
-            SELECT s.id_session, s.debut_session, s.fin_session, s.etat_session, r.nom_groupe
-              FROM session s
-              LEFT JOIN reservation r ON r.id_session = s.id_session
-                                     AND r.statut_reservation = 'CONFIRMEE'
-             WHERE s.id_salle = :salle
-               AND s.etat_session IN ('TERMINEE', 'ANNULEE')
-               {$filtre}
-             ORDER BY s.debut_session";
+            SELECT f.*
+              FROM (SELECT s.id_session, s.debut_session, s.fin_session, s.etat_session, r.nom_groupe,
+                           (SELECT MAX(h.change_le)
+                              FROM historique_session h
+                             WHERE h.id_session = s.id_session
+                               AND h.nouvel_etat = 'TERMINEE') AS termine_le
+                      FROM session s
+                      LEFT JOIN reservation r ON r.id_session = s.id_session
+                                             AND r.statut_reservation = 'CONFIRMEE'
+                     WHERE s.id_salle = :salle
+                       AND s.etat_session IN ('TERMINEE', 'ANNULEE')) f
+             {$filtre}
+             ORDER BY f.debut_session";
 
         return $this->database->query($sql, $parametres)->fetchAll(PDO::FETCH_ASSOC);
     }
