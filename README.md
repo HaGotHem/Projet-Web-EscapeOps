@@ -103,13 +103,13 @@ Puis ouvrir http://127.0.0.1:8080/. Comptes de démonstration (fictifs), mot de 
 | lea.martin@archives-obscures.example | Game master | /gm/sessions |
 | admin@archives-obscures.example | Administrateur | /admin/comptes |
 
-Le seed prépare une situation pour chaque règle : session 26 (E5), réservations AO-ARCHIMED et AO-INSOMNIA (E7), Laboratoire Interdit à 9/10 (E9). Le scénario complet est dans [DEMONSTRATION.md](livrables/6-documentation/DEMONSTRATION.md).
+Le seed prépare une situation pour chaque règle : session 26 (E5), réservations AO-ARCHIMED et AO-INSOMNIA (E7), Laboratoire Interdit à 9/10 (E9), session 27 sans checklist (E10), session 31 du Cabinet (E4), réservation AO-LANTERNE (E3). Le scénario complet est dans [DEMONSTRATION.md](livrables/6-documentation/DEMONSTRATION.md).
 
 ## Tests
 
 ```powershell
-composer test       # règles et saisies, sans base : E5, E7, E9 + EV-THO-01, S4/S5, JSON, incidents
-composer test-bdd   # sur la vraie base, dans une transaction annulée : vues, procédure, trigger, cockpit, EV-THO-01, INC-THO-01
+composer test       # règles et saisies, sans base : E5, E7, E9 + EV-THO-01, S4/S5, JSON, incidents, extensions E3/E4/E10
+composer test-bdd   # sur la vraie base, dans une transaction annulée : vues, procédure, trigger, cockpit, EV-THO-01, INC-THO-01, extensions
 ```
 
 Recette HTTP de bout en bout (T01 à T13 et les contrôles de sécurité), sur une base neuve, site lancé, depuis Git Bash :
