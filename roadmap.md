@@ -1,6 +1,7 @@
 # Roadmap EscapeOps — tâches restantes
 
 Point au **vendredi 11 décembre 2026** : toutes les tâches contractuelles sont faites. Release **v1.0.0** (prévue le 27 novembre, livrée le 11 décembre).
+Mardi 15 décembre : les trois extensions X1 à X3 sont faites.
 Les statuts officiels restent dans Jalon. Cette liste sert à suivre la fin de semaine.
 
 Déjà fait : C1, C2, C3 (choix des règles, maquettes, MCD/MLD), S1, S2, S3, S4, S5 (dépôt, base, vitrine, connexion et rôles, sessions et réservations), et la fiche salle publique.
@@ -61,11 +62,17 @@ Jalon du soir : l'évolution et l'incident sont traçables, les trois règles re
 
 ## Extensions (seulement si tout le reste est stable)
 
-Non réalisées, présentées à l'oral comme pistes. E4 et E3 sont déjà couvertes en partie par le socle (remise en état à la création d'une session, capacité à la réservation).
+Réalisées le 15 décembre, après la v1.0.0.
 
-- [ ] X1 · E10 : checklist avant ouverture — 2 h
-- [ ] X2 · E4 : 20 minutes entre deux sessions — 2 h
-- [ ] X3 · E3 : groupe de 2 à 6 joueurs — 1 h
+- [x] X1 · E10 : checklist avant ouverture — 2 h
+  - Table `checklist_ouverture`, page `/gm/sessions/{id}/checklist` ; 3/3 → `PRETE`, 2/3 → reste `PREVUE` ; « Marquer prête » refusé sans checklist 3/3.
+  - Preuves : `tests/extensions.php`, `tests/extensions-bdd.php`, recette T14 à T16.
+- [x] X2 · E4 : 20 minutes entre deux sessions — 2 h
+  - Contrôle en PHP (`RemiseEnEtat`) à la création et au nouveau changement d'horaire de la fiche session.
+  - Preuves : mêmes tests, recette T17 à T19.
+- [x] X3 · E3 : groupe de 2 à 6 joueurs — 1 h
+  - `TailleGroupe` pour la réservation et la modification du nombre de joueurs par le responsable.
+  - Preuves : mêmes tests, recette T20 et T21.
 
 ## Chemin critique et plan B
 

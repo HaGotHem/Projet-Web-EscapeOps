@@ -6,7 +6,8 @@ Application web de planning et d'exploitation. Elle couvre :
 - la vitrine publique ;
 - les réservations de groupe, les sessions et les game masters ;
 - les incidents et le tableau de bord ;
-- les règles contractuelles E5, E7 et E9.
+- les règles contractuelles E5, E7 et E9 ;
+- les extensions E10, E4 et E3 (après la v1.0.0).
 
 ## Critères de validation
 
@@ -20,6 +21,9 @@ Application web de planning et d'exploitation. Elle couvre :
 | ☑ | Les droits sont vérifiés côté serveur | Tenter une action de responsable avec un compte game master (attendu : 403) | Léa (game master) : GET /responsable/cockpit → 403, POST /responsable/sessions/27/etat → 403 ; anonyme → 303 vers /connexion | 11/12/2026 | T11 de `../4-recette-tests/RECETTE.md`, `../4-recette-tests/recette-http.sh` |
 | ☑ | EV-THO-01 : à 10/10, le démarrage est refusé jusqu'au contrôle | Laboratoire à 10/10, démarrer une session prête, enregistrer un contrôle, redémarrer | Refus « Démarrage impossible (règle E9) : Le Laboratoire Interdit a 10 sessions terminées… » ; après le contrôle, la session démarre | 11/12/2026 | `captures/2026-12-11_Q2_*.jpg` (3), `starter-kit/tests/maintenance-bloquante.php` |
 | ☑ | S6 : cockpit et déclaration d'incident | Ouvrir /responsable/cockpit ; déclarer un incident comme game master | Tuiles du jour, salles depuis `v_tableau_bord` avec compteur E9, sessions du jour ; incident enregistré (303), saisie invalide → 422, sans jeton → 403, équipement d'une autre salle refusé | 11/12/2026 | `captures/2026-12-11_S6_cockpit.jpg`, `captures/2026-12-11_S6_declarer-incident.jpg` |
+| ☑ | X1 E10 : 2/3 = non prête, 3/3 = prête | Checklist de la session 27 par Nora, 2 points puis 3 | 2/3 : « la session reste « Prévue » » ; 3/3 : session « Prête » ; les deux checklists (nom, heure, valeurs) visibles sur la fiche du responsable ; « Marquer prête » désactivé sans checklist | 15/12/2026 | `starter-kit/tests/extensions.php`, `starter-kit/tests/extensions-bdd.php` (captures à prendre) |
+| ☑ | X2 E4 : remise en état entre deux sessions d'une salle | Session Cabinet à J+2 19 h 40 puis 19 h 50 (session 31 jusqu'à 19 h 30, 20 min de remise) | 19 h 40 : 422 « Créneau refusé (règle E4) … début possible à partir de 19 h 50 » ; 19 h 50 : créée ; même contrôle au changement d'horaire | 15/12/2026 | `starter-kit/tests/extensions.php`, `starter-kit/tests/extensions-bdd.php` (captures à prendre) |
+| ☑ | X3 E3 : groupe dans la fourchette de la salle, y compris à la modification | AO-LANTERNE (Cabinet 2 à 6) passée à 7 puis à 5 | 7 : « Groupe refusé (règle E3) : cette salle accueille de 2 à 6 joueurs. » ; 5 : « Réservation modifiée : 5 joueurs. » | 15/12/2026 | `starter-kit/tests/extensions.php`, `starter-kit/tests/extensions-bdd.php` (captures à prendre) |
 
 ## Preuves attendues par tâche
 

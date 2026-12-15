@@ -21,12 +21,20 @@ Résultat du script HTTP le 11/12/2026 : **18 contrôles OK, 0 KO**.
 | T09 | E9 remise à zéro | Badge affiché | Enregistrer un contrôle | Compteur à 0, badge retiré | « Contrôle enregistré : le compteur est revenu à 0/10 » ; 0/10, plus de badge | ✅ |
 | T10 | E9 annulées | Laboratoire : 9 terminées + 1 annulée | Afficher la salle | Pas de badge | 9/10 : l'annulée est listée « non comptée » | ✅ |
 | T11 | Droits | Connecté en game master (Léa) | GET /responsable/cockpit, POST /responsable/sessions/27/etat | 403 | 403 et 403 | ✅ |
-| T12 | EV-THO-01 refus | Laboratoire à 10/10, session 37 `PRETE` avec game master | Démarrer la session 37 | Refus avec motif, session toujours `PRETE` | « Démarrage impossible (règle E9) : Le Laboratoire Interdit a 10 sessions terminées depuis son dernier contrôle. Un responsable doit enregistrer un contrôle de maintenance. » ; état `PRETE` | ✅ |
+| T12 | EV-THO-01 refus | Laboratoire à 10/10, session 37 `PRETE` avec game master (depuis E10 : Maxime valide d'abord sa checklist 3/3) | Démarrer la session 37 | Refus avec motif, session toujours `PRETE` | « Démarrage impossible (règle E9) : Le Laboratoire Interdit a 10 sessions terminées depuis son dernier contrôle. Un responsable doit enregistrer un contrôle de maintenance. » ; état `PRETE` | ✅ |
 | T13 | EV-THO-01 déblocage | T12 puis contrôle enregistré (T09) | Démarrer la session 37 | Démarrage accepté | Session 37 `EN_COURS` | ✅ |
+| T14 | E10 incomplète | Session 27 `PREVUE` (Crypte, 19 h), game master Nora | Cocher 2 points sur 3, valider | Session non prête | « Checklist enregistrée, mais incomplète : la session reste « Prévue » (règle E10). » ; checklist 2/3 listée avec Nora et l'heure | ✅ |
+| T15 | E10 complète | T14 | Cocher les 3 points, valider | Session `PRETE` | « Checklist 3/3 enregistrée : la session est « Prête » (règle E10). » ; fiche du responsable : les deux checklists (2/3 puis 3/3) | ✅ |
+| T16 | E10 contrôle serveur | Session 29 `PREVUE` sans checklist | Responsable : « Marquer prête » | Refus | Bouton désactivé : « Session non prête (règle E10) : aucun game master n'a encore validé la checklist d'ouverture. » ; POST direct refusé (test BDD) | ✅ |
+| T17 | E4 refus | Session 31 (Cabinet, J+2 18 h 30–19 h 30, remise 20 min) | Créer une session Cabinet à J+2 19 h 40 | Refus (422) | « Créneau refusé (règle E4) : « Le Cabinet des Ombres » a une session de 18 h 30 à 19 h 30 et demande 20 min de remise en état… Début possible à partir de 19 h 50 » | ✅ |
+| T18 | E4 limite | T17 | Créer la session à 19 h 50 (20 min pile) | Accepté | « Session créée : elle est « Prévue ». » | ✅ |
+| T19 | E4 modification | Session déplacée sur la fiche session | « Changer l'horaire » trop près d'une session de la même salle, puis dans une autre salle à la même heure | Refus, puis accord | Même message E4 ; une autre salle n'est pas concernée (test BDD) | ✅ |
+| T20 | E3 dépassement | Réservation AO-LANTERNE (session 29, Cabinet 2 à 6) | Responsable : nombre de joueurs à 7 | Refus, rien ne change | « Groupe refusé (règle E3) : cette salle accueille de 2 à 6 joueurs. » | ✅ |
+| T21 | E3 borne | T20 | Nombre de joueurs à 5, puis 6 | Accepté | « Réservation modifiée : 5 joueurs. » ; bornes 2 et 6 acceptées (tests) | ✅ |
 
 Captures : `livrables/1-application/captures/` (2025-11-25_R1…R3 pour E5, E7, E9 ; 2026-12-11_Q2_refus-demarrage-10-sur-10, 2026-12-11_Q2_salle-bloquee-10-sur-10, 2026-12-11_Q2_demarrage-apres-controle pour T12 et T13).
 
-## Tests automatisés (11/12/2026)
+## Tests automatisés (11/12/2026, extensions le 15/12/2026)
 
 | Commande | Fichier | Résultat |
 |---|---|---|
@@ -36,8 +44,10 @@ Captures : `livrables/1-application/captures/` (2025-11-25_R1…R3 pour E5, E7, 
 | | `tests/regles-e7.php` | 11 vérifications vertes |
 | | `tests/regles-e9.php` | 21 vérifications vertes (dont EV-THO-01 et INC-THO-01) |
 | | `tests/saisie-incident.php` | 22 vérifications vertes |
+| | `tests/extensions.php` | 35 vérifications vertes (E3, E4, E10) |
 | `composer test-bdd` (vraie base, transaction annulée) | `tests/sql-avance.php` | 56 vérifications vertes (vues, procédure, trigger, cockpit) |
 | | `tests/maintenance-bloquante.php` | 15 vérifications vertes (EV-THO-01 et INC-THO-01) |
+| | `tests/extensions-bdd.php` | 33 vérifications vertes (E4 création et modification, E10 checklist, E3 modification) |
 
 ## Tests des règles contractuelles
 

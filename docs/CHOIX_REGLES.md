@@ -33,15 +33,15 @@
 
 ## Tâches / issues
 
-- [ ] E5 — refuser l'affectation d'un game master sur une session qui chevauche (HTML + API, réponse 422 en API)
-- [ ] E5 — refuser le passage `EN_COURS` d'une session sans game master
-- [ ] E5 — tests : conflit, créneaux jointifs, autre game master, démarrage sans affectation
-- [ ] E7 — calculer et enregistrer `SANS_FRAIS` / `TARDIVE` à l'annulation
-- [ ] E7 — tests : 26 h, 24 h pile, 2 h, statut conservé
-- [ ] E9 — compter les sessions `TERMINEE` depuis le dernier contrôle et afficher le badge
-- [ ] E9 — enregistrement d'un contrôle par le responsable (remise à zéro)
-- [ ] E9 — tests : 9/10, 10/10, remise à zéro, sessions annulées ignorées
-- [ ] Backlog : E10, puis E4, puis E3 (seulement si le socle et les 3 règles sont stables)
+- [x] E5 — refuser l'affectation d'un game master sur une session qui chevauche (HTML + API, réponse 422 en API)
+- [x] E5 — refuser le passage `EN_COURS` d'une session sans game master
+- [x] E5 — tests : conflit, créneaux jointifs, autre game master, démarrage sans affectation
+- [x] E7 — calculer et enregistrer `SANS_FRAIS` / `TARDIVE` à l'annulation
+- [x] E7 — tests : 26 h, 24 h pile, 2 h, statut conservé
+- [x] E9 — compter les sessions `TERMINEE` depuis le dernier contrôle et afficher le badge
+- [x] E9 — enregistrement d'un contrôle par le responsable (remise à zéro)
+- [x] E9 — tests : 9/10, 10/10, remise à zéro, sessions annulées ignorées
+- [x] Backlog : E10, puis E4, puis E3 (seulement si le socle et les 3 règles sont stables)
 
 ## Dépendances de données
 

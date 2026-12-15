@@ -20,7 +20,7 @@ Application web d'exploitation d'un escape game de trois salles. Projet de la se
 - **Vitrine publique :** salles, fiche salle, créneaux libres ou réservés, réservation d'un groupe avec contrôle de capacité.
 - **Connexion et rôles :** mots de passe hachés, CSRF sur tous les formulaires, droits vérifiés côté serveur (403).
 - **Cockpit du responsable :** tuiles du jour, état de chaque salle (vue SQL `v_tableau_bord`), sessions du jour.
-- **Planning et sessions :** création (salle libre, remise en état respectée), cycle `PREVUE → PRETE → EN_COURS → TERMINEE` ou `ANNULEE`, affectation du game master.
+- **Planning et sessions :** création et changement d'horaire (salle libre, remise en état respectée, E4), checklist d'ouverture avant « Prête » (E10), cycle `PREVUE → PRETE → EN_COURS → TERMINEE` ou `ANNULEE`, affectation du game master.
 - **Maintenance :** compteur par salle, badge `CONTROLE_A_PREVOIR`, enregistrement d'un contrôle, historique.
 - **Incidents :** formulaire du game master, et l'API JSON.
 - **API JSON :** salles, sessions, affectation d'un game master, incidents. Contrat dans [docs/api.md](docs/api.md).
@@ -37,11 +37,13 @@ Application web d'exploitation d'un escape game de trois salles. Projet de la se
 
 ### Extensions
 
-Réservées dans [docs/CHOIX_REGLES.md](docs/CHOIX_REGLES.md). Elles passaient après le socle et les trois règles contractuelles.
+Réservées dans [docs/CHOIX_REGLES.md](docs/CHOIX_REGLES.md) et réalisées après la v1.0.0, une fois le socle et les trois règles contractuelles stables (15/12/2026).
 
-- **E10, checklist avant ouverture :** non réalisée, présentée comme piste.
-- **E4, temps de remise en état entre deux sessions :** couverte en partie par le socle. On ne crée pas une session sur une salle encore en remise en état (`remise_etat_min`).
-- **E3, groupe de 2 à 6 joueurs :** couverte en partie par le socle. Une réservation hors de la capacité de la salle est refusée (422).
+| Règle | Comportement | Preuve |
+|---|---|---|
+| **E10** — checklist avant ouverture | le game master coche « salle rangée », « matériel testé », « consignes de sécurité vérifiées » (`/gm/sessions/{id}/checklist`). 3/3 : la session passe à `PRETE` ; 2/3 : elle reste `PREVUE`. Chaque checklist garde le nom, la date et les valeurs (table `checklist_ouverture`). « Marquer prête » est refusé sans checklist 3/3. N'exige pas E5 | `tests/extensions.php`, `tests/extensions-bdd.php`, T14 à T16 |
+| **E4** — vingt minutes entre deux missions | à la création et au changement d'horaire, deux sessions d'une salle laissent son temps de remise en état (`remise_etat_min`) ; limite incluse ; une autre salle n'est pas concernée | `tests/extensions.php`, `tests/extensions-bdd.php`, T17 à T19 |
+| **E3** — groupe de deux à six aventuriers | réservation et modification du nombre de joueurs refusées hors de la fourchette de la salle, bornes incluses | `tests/extensions.php`, `tests/extensions-bdd.php`, T20 et T21 |
 
 ## Stack
 
@@ -145,7 +147,6 @@ Tout est rangé dans [livrables/](livrables/) :
 - Pas de paiement ni d'e-mail : le code de réservation s'affiche à l'écran.
 - Pas d'écran de gestion des comptes (l'administrateur les consulte) ni de clôture d'un incident depuis le site.
 - Une session peut démarrer avant son heure prévue. C'est un choix d'exploitation, et le compteur E9 utilise la fin réelle (INC-THO-01).
-- Extension E10 non réalisée.
 - Tailwind est chargé depuis un CDN : il faut une connexion Internet pour la mise en forme.
 
 ## Auteur

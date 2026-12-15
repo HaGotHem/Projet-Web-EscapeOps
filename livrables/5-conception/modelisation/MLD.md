@@ -39,7 +39,9 @@ Quand une même relation référence UTILISATEUR, la clé étrangère est **reno
 
 **CONTROLE_MAINTENANCE** (<ins>id_controle</ins>, controle_le, commentaire_controle, #id_salle, #id_responsable)
 
-**9 relations** : 8 issues des entités + 1 issue de l'association N–N.
+**CHECKLIST_OUVERTURE** (<ins>id_checklist</ins>, salle_rangee, materiel_teste, consignes_verifiees, validee_le, #id_session, #id_game_master) — ajoutée avec l'extension E10 (15/12/2026)
+
+**10 relations** : 9 issues des entités + 1 issue de l'association N–N. Les schémas `MCD.svg` et `MLD.svg` datent de la v1.0.0 et ne montrent pas encore CHECKLIST_OUVERTURE.
 
 ## 3. Clés étrangères
 
@@ -56,6 +58,8 @@ Quand une même relation référence UTILISATEUR, la clé étrangère est **reno
 | INCIDENT | id_declarant | UTILISATEUR(id_utilisateur) | non | DECLARER | refusée (RESTRICT) |
 | CONTROLE_MAINTENANCE | id_salle | SALLE(id_salle) | non | CONTROLER | refusée (RESTRICT) |
 | CONTROLE_MAINTENANCE | id_responsable | UTILISATEUR(id_utilisateur) | non | EFFECTUER | refusée (RESTRICT) |
+| CHECKLIST_OUVERTURE | id_session | SESSION(id_session) | non | PREPARER | refusée (RESTRICT) |
+| CHECKLIST_OUVERTURE | id_game_master | UTILISATEUR(id_utilisateur) | non | VALIDER | refusée (RESTRICT) |
 
 En exploitation, on **désactive** un utilisateur (`actif_utilisateur = faux`) ou on **annule** une session plutôt que de supprimer : la traçabilité est conservée.
 
@@ -92,7 +96,9 @@ Ces règles portent sur plusieurs lignes ou plusieurs relations : un `CHECK` ne 
 | **E9** — badge | `CONTROLE_A_PREVOIR` si le nombre de sessions `TERMINEE` de la salle postérieures au dernier `controle_le` est ≥ 10 ; les sessions `ANNULEE` sont ignorées | procédure stockée « bilan par salle », appelée depuis le repository |
 | Une réservation confirmée par session | au plus une RESERVATION `CONFIRMEE` par session (une session = un groupe privatisé) | service des réservations, dans une transaction |
 | Invariants du socle | impossible de réserver une session passée, `ANNULEE` ou déjà confirmée | service des réservations |
-| Taille du groupe | `capacite_min <= nb_joueurs <= capacite_max` de la salle (prêt pour E3) | service des réservations |
+| Taille du groupe | `capacite_min <= nb_joueurs <= capacite_max` de la salle (extension E3) | `TailleGroupe`, réservation et modification |
+| **E4** — remise en état | deux sessions non annulées d'une salle laissent `remise_etat_min` minutes entre elles, limite incluse, à la création et au changement d'horaire | `RemiseEnEtat`, service des sessions |
+| **E10** — checklist | passage à `PRETE` seulement si la dernière CHECKLIST_OUVERTURE de la session a ses trois points à vrai ; une session affectée n'est préparée que par son game master | `ChecklistOuverture`, service des checklists |
 | Affectation en cours | un équipement a au plus une ligne AFFECTER avec `date_fin_affectation` vide | service des équipements |
 | Cohérence incident | si `id_equipement` est renseigné, l'équipement est affecté à `id_salle` | service des incidents |
 
