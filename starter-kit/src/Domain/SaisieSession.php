@@ -30,17 +30,26 @@ final class SaisieSession
             $donnees['id_salle'] = $idSalle;
         }
 
-        // Format envoyé par <input type="datetime-local"> : 2026-11-28T18:00
-        $brut = $saisie['debut'] ?? null;
-        $debut = is_string($brut) ? DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $brut) : false;
-        // createFromFormat accepte « 31 février » en le décalant : on vérifie qu'il relit la même chaîne
-        if ($debut === false || $debut->format('Y-m-d\TH:i') !== $brut) {
+        $debut = self::debut($saisie['debut'] ?? null);
+        if ($debut === null) {
             $erreurs['debut'] = 'Indiquez une date et une heure de début valides.';
         } else {
             $donnees['debut'] = $debut;
         }
 
         return ['donnees' => $donnees, 'erreurs' => $erreurs];
+    }
+
+    /**
+     * Le début saisi, au format de <input type="datetime-local"> (2026-11-28T18:00),
+     * ou null s'il est invalide. Sert à la création et au changement d'horaire (E4).
+     */
+    public static function debut(mixed $brut): ?DateTimeImmutable
+    {
+        $debut = is_string($brut) ? DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $brut) : false;
+
+        // createFromFormat accepte « 31 février » en le décalant : on vérifie qu'il relit la même chaîne
+        return $debut === false || $debut->format('Y-m-d\TH:i') !== $brut ? null : $debut;
     }
 
     /** La fin d'une session se déduit de la durée de jeu de la salle. */

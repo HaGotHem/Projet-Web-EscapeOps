@@ -2,6 +2,7 @@
 /**
  * Détail d'une session et changements d'état (maquette Session).
  * @var array  $session  avec 'actions' (vers, libelle, possible, raison)
+ * @var array  $checklists  checklists d'ouverture de la session (E10), la plus récente d'abord
  * @var ?array $message
  * @var array  $utilisateur
  * @var string $csrf
@@ -49,6 +50,18 @@ $s = $session;
                     <?php endif; ?>
                     <dt class="text-texte-doux">Réservée le</dt><dd><?= Html::e(FormatFr::jourCourt($s['reservee_le']) . ' · ' . FormatFr::heure($s['reservee_le'])) ?></dd>
                 </dl>
+                <?php if ($s['joueurs_modifiable']): ?>
+                    <!-- E3 : le serveur refuse un groupe hors de la fourchette de la salle -->
+                    <form method="post" action="/responsable/sessions/<?= (int) $s['id_session'] ?>/joueurs" class="mt-5 flex flex-wrap items-end gap-3" novalidate>
+                        <input type="hidden" name="csrf" value="<?= Html::e($csrf) ?>">
+                        <div class="flex flex-col gap-1.5">
+                            <label for="nb_joueurs" class="text-sm font-medium">Nombre de joueurs <span class="text-texte-doux font-normal">(<?= (int) $s['capacite_min'] ?> à <?= (int) $s['capacite_max'] ?>)</span></label>
+                            <input id="nb_joueurs" name="nb_joueurs" type="number" min="<?= (int) $s['capacite_min'] ?>" max="<?= (int) $s['capacite_max'] ?>" value="<?= (int) $s['nb_joueurs'] ?>"
+                                   class="w-24 min-h-10 px-3 rounded-md border border-gris-trait bg-white">
+                        </div>
+                        <button type="submit" class="min-h-10 px-4 rounded-md border border-marine text-marine font-semibold hover:bg-marine hover:text-white cursor-pointer">Modifier</button>
+                    </form>
+                <?php endif; ?>
                 <?php if ($s['reservation_annulable']): ?>
                     <a href="/responsable/sessions/<?= (int) $s['id_session'] ?>/annulation"
                        class="mt-5 inline-flex items-center min-h-10 px-4 rounded-md border border-ko-trait text-ko font-semibold no-underline hover:bg-ko-fond">Annuler la réservation</a>
@@ -109,6 +122,40 @@ $s = $session;
                         </li>
                     <?php endforeach; ?>
                 </ul>
+            <?php endif; ?>
+        </section>
+    </div>
+
+    <div class="mt-6 grid md:grid-cols-2 gap-6">
+        <!-- Checklist d'ouverture (extension E10) -->
+        <section class="bg-white border border-gris-trait rounded-md p-6" aria-labelledby="t-checklist">
+            <h2 id="t-checklist" class="font-semibold text-lg mb-1">Checklist d'ouverture</h2>
+            <p class="text-sm text-texte-doux mb-4">Règle E10 : la session passe à « Prête » quand un game master a validé les trois points.</p>
+            <?php if ($checklists === []): ?>
+                <p class="text-texte-doux">Aucun game master n'a encore rempli la checklist.</p>
+            <?php else: ?>
+                <?php require dirname(__DIR__) . '/partials/checklists.php'; ?>
+            <?php endif; ?>
+        </section>
+
+        <!-- Horaire (extension E4) -->
+        <section class="bg-white border border-gris-trait rounded-md p-6" aria-labelledby="t-horaire">
+            <h2 id="t-horaire" class="font-semibold text-lg mb-1">Horaire</h2>
+            <p class="text-sm text-texte-doux mb-4">
+                <?= (int) $s['duree_jeu_min'] ?> min de jeu, puis <?= (int) $s['remise_etat_min'] ?> min de remise en état avant la session suivante de la salle (règle E4).
+            </p>
+            <?php if ($s['horaire_modifiable']): ?>
+                <form method="post" action="/responsable/sessions/<?= (int) $s['id_session'] ?>/horaire" class="flex flex-wrap items-end gap-3" novalidate>
+                    <input type="hidden" name="csrf" value="<?= Html::e($csrf) ?>">
+                    <div class="flex flex-col gap-1.5">
+                        <label for="debut" class="text-sm font-medium">Nouveau début</label>
+                        <input id="debut" name="debut" type="datetime-local" value="<?= Html::e((new DateTimeImmutable($s['debut_session']))->format('Y-m-d\TH:i')) ?>"
+                               class="min-h-10 px-3 rounded-md border border-gris-trait bg-white">
+                    </div>
+                    <button type="submit" class="min-h-10 px-4 rounded-md border border-marine text-marine font-semibold hover:bg-marine hover:text-white cursor-pointer">Changer l'horaire</button>
+                </form>
+            <?php else: ?>
+                <p class="text-texte-doux">La partie a commencé ou la session est close : l'horaire ne change plus.</p>
             <?php endif; ?>
         </section>
     </div>

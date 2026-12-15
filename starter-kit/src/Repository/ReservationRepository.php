@@ -85,6 +85,18 @@ final class ReservationRepository
         return $resultat !== null && $resultat->rowCount() === 1;
     }
 
+    /** E3 : change le nombre de joueurs de la réservation confirmée d'une session. */
+    public function modifierJoueurs(int $idSession, int $nbJoueurs): bool
+    {
+        $resultat = $this->database->update(
+            'reservation',
+            ['nb_joueurs' => $nbJoueurs],
+            ['id_session' => $idSession, 'statut_reservation' => 'CONFIRMEE']
+        );
+
+        return $resultat !== null && $resultat->rowCount() === 1;
+    }
+
     /** E7 : les réservations annulées d'une session, avec leur classement (statut conservé). */
     public function annulees(int $idSession): array
     {

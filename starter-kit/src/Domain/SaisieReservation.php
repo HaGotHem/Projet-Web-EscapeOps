@@ -6,7 +6,7 @@ namespace App\Domain;
 
 /**
  * Contrôle du formulaire de réservation d'un groupe (S5).
- * La capacité vient de la salle : capacite_min <= nb_joueurs <= capacite_max.
+ * La capacité vient de la salle : capacite_min <= nb_joueurs <= capacite_max (extension E3).
  */
 final class SaisieReservation
 {
@@ -25,11 +25,12 @@ final class SaisieReservation
             $donnees['nom_groupe'] = $nomGroupe;
         }
 
-        $nb = filter_var($saisie['nb_joueurs'] ?? null, FILTER_VALIDATE_INT);
-        if ($nb === false || $nb < $capaciteMin || $nb > $capaciteMax) {
-            $erreurs['nb_joueurs'] = "Cette salle accueille de $capaciteMin à $capaciteMax joueurs.";
+        // Extension E3 : taille du groupe dans la fourchette de la salle
+        $refusTaille = TailleGroupe::raisonRefus($saisie['nb_joueurs'] ?? null, $capaciteMin, $capaciteMax);
+        if ($refusTaille !== null) {
+            $erreurs['nb_joueurs'] = $refusTaille;
         } else {
-            $donnees['nb_joueurs'] = $nb;
+            $donnees['nb_joueurs'] = (int) $saisie['nb_joueurs'];
         }
 
         $contact = self::texte($saisie['contact_nom'] ?? null);

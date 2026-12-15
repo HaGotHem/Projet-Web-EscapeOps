@@ -13,12 +13,14 @@ use App\Database\DatabaseFactory;
 use App\Http\ApiAuthMiddleware;
 use App\Http\RoleMiddleware;
 use App\Http\ViewRenderer;
+use App\Repository\ChecklistRepository;
 use App\Repository\IncidentRepository;
 use App\Repository\ReservationRepository;
 use App\Repository\SalleRepository;
 use App\Repository\SessionRepository;
 use App\Repository\UtilisateurRepository;
 use App\Service\AuthService;
+use App\Service\ChecklistService;
 use App\Service\IncidentService;
 use App\Service\MaintenanceService;
 use App\Service\ReservationService;
@@ -66,6 +68,7 @@ $utilisateurs = new UtilisateurRepository($database);
 // Services (règles métier)
 $auth = new AuthService($utilisateurs);
 $sessionService = new SessionService($sessionsRepo, $salles, $reservationsRepo);
+$checklistService = new ChecklistService($sessionsRepo, new ChecklistRepository($database), $sessionService);
 $maintenanceService = new MaintenanceService($salles);
 $incidentService = new IncidentService($incidentsRepo, $salles);
 
@@ -73,7 +76,7 @@ $incidentService = new IncidentService($incidentsRepo, $salles);
 $controleurs = [
     'vitrine' => new VitrineController(new VitrineService($salles), $renderer),
     'auth' => new AuthController($auth, $renderer),
-    'equipe' => new EquipeController($sessionService, $maintenanceService, $utilisateurs, $renderer),
+    'equipe' => new EquipeController($sessionService, $maintenanceService, $checklistService, $utilisateurs, $renderer),
     'reservation' => new ReservationController(new ReservationService($reservationsRepo), $renderer),
     'incident' => new IncidentController($incidentService, $renderer),
 ];

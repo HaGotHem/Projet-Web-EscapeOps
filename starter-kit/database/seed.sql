@@ -27,6 +27,12 @@
 --   E9  Laboratoire Interdit : 9 sessions terminées + 1 annulée depuis le
 --       dernier contrôle ; la session 24 est EN_COURS : la terminer = 10e
 --       -> badge CONTROLE_A_PREVOIR. Cabinet : 4, Crypte : 6.
+--   E10 session 27 (Crypte, aujourd'hui 19 h, PREVUE) : checklist 2/3 -> non prête ;
+--       3/3 -> prête. Les sessions 24, 25 et 26 ont déjà leur checklist 3/3.
+--   E4  session 31 (Cabinet, J+2 18 h 30-19 h 30, remise 20 min) : nouvelle
+--       session à 19 h 40 -> REFUSÉE ; à 19 h 50 -> ACCEPTÉE.
+--   E3  réservation AO-LANTERNE (session 29, 6 joueurs, Cabinet 2 à 6) :
+--       passer à 7 -> REFUSÉ ; à 5 -> ACCEPTÉ.
 -- =====================================================================
 
 SET NAMES utf8mb4;
@@ -112,6 +118,13 @@ INSERT INTO session (id_session, debut_session, fin_session, etat_session, id_sa
 (26, @j + INTERVAL 18 HOUR, @j + INTERVAL 19 HOUR, 'PRETE',  2, NULL),             -- E5 : conflit / démarrage refusé
 (27, @j + INTERVAL 19 HOUR, @j + INTERVAL 20 HOUR, 'PREVUE', 2, NULL),             -- E5 : créneau jointif
 (28, @dans_2h, @dans_2h + INTERVAL 75 MINUTE,      'PREVUE', 3, NULL);              -- E7 : annulation tardive
+
+-- E10 : les sessions déjà prêtes (ou démarrées) ont une checklist 3/3
+INSERT INTO checklist_ouverture (salle_rangee, materiel_teste, consignes_verifiees, validee_le, id_session, id_game_master) VALUES
+(TRUE, TRUE, TRUE,  @en_cours - INTERVAL 20 MINUTE, 24, 6),
+(TRUE, TRUE, FALSE, @j + INTERVAL '16:30' HOUR_MINUTE, 25, 3),   -- d'abord 2/3...
+(TRUE, TRUE, TRUE,  @j + INTERVAL '16:45' HOUR_MINUTE, 25, 3),   -- ...puis 3/3 : prête
+(TRUE, TRUE, TRUE,  @j + INTERVAL '16:40' HOUR_MINUTE, 26, 4);   -- E10 n'exige pas E5 : session sans GM affecté
 
 -- ---------------------------------------------------------------------
 -- Créneaux publiés des prochains jours (vitrine)

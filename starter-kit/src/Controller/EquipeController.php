@@ -9,6 +9,7 @@ use App\Domain\SaisieInvalide;
 use App\Http\Csrf;
 use App\Http\ViewRenderer;
 use App\Repository\UtilisateurRepository;
+use App\Service\ChecklistService;
 use App\Service\MaintenanceService;
 use App\Service\SessionService;
 use Psr\Http\Message\ResponseInterface;
@@ -16,14 +17,16 @@ use Psr\Http\Message\ServerRequestInterface;
 
 /**
  * Pages de l'équipe, derrière RoleMiddleware (S4/S5) :
- * responsable (planning, sessions, annulations E7, salles et maintenance E9),
- * game master (mes sessions), admin (comptes).
+ * responsable (planning, sessions, annulations E7, salles et maintenance E9,
+ * horaire E4, nombre de joueurs E3), game master (mes sessions, checklist E10),
+ * admin (comptes).
  */
 final class EquipeController
 {
     public function __construct(
         private SessionService $sessions,
         private MaintenanceService $maintenance,
+        private ChecklistService $checklists,
         private UtilisateurRepository $utilisateurs,
         private ViewRenderer $renderer
     ) {
@@ -100,6 +103,7 @@ final class EquipeController
 
         return $this->vue($request, $response, 'responsable/session', [
             'session' => $session,
+            'checklists' => $this->checklists->historique((int) $args['id']),
             'message' => $this->lireMessage(),
         ]);
     }
@@ -137,6 +141,50 @@ final class EquipeController
             try {
                 $nom = $this->sessions->affecterGameMaster($id, (int) ($saisie['id_game_master'] ?? 0));
                 $this->ecrireMessage('Game master affecté : ' . $nom . '.');
+            } catch (RegleMetierException $e) {
+                $this->ecrireMessage($e->getMessage(), true);
+            }
+        }
+
+        return $this->rediriger($response, '/responsable/sessions/' . $id);
+    }
+
+    /** POST /responsable/sessions/{id}/horaire : change l'horaire (extension E4) */
+    public function deplacerSession(ServerRequestInterface $request, ResponseInterface $response, array $args): ResponseInterface
+    {
+        $id = (int) $args['id'];
+        $saisie = (array) $request->getParsedBody();
+
+        if (!Csrf::estValide($saisie['csrf'] ?? null)) {
+            $this->ecrireMessage('Votre session a expiré. Réessayez.', true);
+        } else {
+            try {
+                $this->sessions->deplacer($id, $saisie);
+                $this->ecrireMessage('Horaire modifié. Prévenez le groupe s\'il a réservé.');
+            } catch (SaisieInvalide $e) {
+                $this->ecrireMessage(implode(' ', $e->erreurs), true);
+            } catch (RegleMetierException $e) {
+                $this->ecrireMessage($e->getMessage(), true);
+            }
+        }
+
+        return $this->rediriger($response, '/responsable/sessions/' . $id);
+    }
+
+    /** POST /responsable/sessions/{id}/joueurs : nombre de joueurs de la réservation (extension E3) */
+    public function modifierJoueurs(ServerRequestInterface $request, ResponseInterface $response, array $args): ResponseInterface
+    {
+        $id = (int) $args['id'];
+        $saisie = (array) $request->getParsedBody();
+
+        if (!Csrf::estValide($saisie['csrf'] ?? null)) {
+            $this->ecrireMessage('Votre session a expiré. Réessayez.', true);
+        } else {
+            try {
+                $nb = $this->sessions->modifierJoueurs($id, $saisie);
+                $this->ecrireMessage('Réservation modifiée : ' . $nb . ' joueurs.');
+            } catch (SaisieInvalide $e) {
+                $this->ecrireMessage(implode(' ', $e->erreurs), true);
             } catch (RegleMetierException $e) {
                 $this->ecrireMessage($e->getMessage(), true);
             }
@@ -257,8 +305,58 @@ final class EquipeController
 
         return $this->vue($request, $response, 'gm/sessions', [
             'sessions' => $this->sessions->sessionsDuGameMaster($utilisateur['id']),
+            'aPreparer' => $this->checklists->aPreparer($utilisateur['id']),
             'jours' => SessionService::JOURS_PLANNING,
+            'message' => $this->lireMessage(),
         ]);
+    }
+
+    /** GET /gm/sessions/{id}/checklist : checklist d'ouverture (extension E10) */
+    public function checklist(ServerRequestInterface $request, ResponseInterface $response, array $args): ResponseInterface
+    {
+        try {
+            $session = $this->checklists->fiche((int) $args['id'], (int) $request->getAttribute('utilisateur')['id']);
+        } catch (RegleMetierException $e) {
+            $this->ecrireMessage($e->getMessage(), true);
+
+            return $this->rediriger($response, '/gm/sessions');
+        }
+
+        return $this->vue($request, $response, 'gm/checklist', [
+            'session' => $session,
+            'message' => $this->lireMessage(),
+        ]);
+    }
+
+    /** POST /gm/sessions/{id}/checklist : 3/3 = la session passe à « Prête » (extension E10) */
+    public function validerChecklist(ServerRequestInterface $request, ResponseInterface $response, array $args): ResponseInterface
+    {
+        $id = (int) $args['id'];
+        $saisie = (array) $request->getParsedBody();
+
+        if (!Csrf::estValide($saisie['csrf'] ?? null)) {
+            $this->ecrireMessage('Votre session a expiré. Réessayez.', true);
+
+            return $this->rediriger($response, '/gm/sessions/' . $id . '/checklist');
+        }
+
+        try {
+            $prete = $this->checklists->enregistrer($id, (int) $request->getAttribute('utilisateur')['id'], $saisie);
+        } catch (RegleMetierException $e) {
+            $this->ecrireMessage($e->getMessage(), true);
+
+            return $this->rediriger($response, '/gm/sessions/' . $id . '/checklist');
+        }
+
+        if ($prete) {
+            $this->ecrireMessage('Checklist 3/3 enregistrée : la session est « Prête » (règle E10).');
+
+            return $this->rediriger($response, '/gm/sessions');
+        }
+
+        $this->ecrireMessage('Checklist enregistrée, mais incomplète : la session reste « Prévue » (règle E10). Cochez les trois points pour la rendre prête.', true);
+
+        return $this->rediriger($response, '/gm/sessions/' . $id . '/checklist');
     }
 
     // --- Administrateur --------------------------------------------------------

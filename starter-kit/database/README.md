@@ -7,7 +7,7 @@ Le modèle vient de [livrables/5-conception/modelisation](../../livrables/5-conc
 
 | Ordre | Fichier | Contenu | Tâche |
 |---|---|---|---|
-| 1 | `migrations/001_schema.sql` | 9 tables, clés étrangères, `CHECK` (E5, E7), index | S2 |
+| 1 | `migrations/001_schema.sql` | 10 tables (dont `checklist_ouverture`, extension E10), clés étrangères, `CHECK` (E5, E7), index | S2, X1 |
 | 2 | `migrations/002_vues.sql` | vues `v_planning` et `v_tableau_bord` | Q1 |
 | 3 | `migrations/003_procedures.sql` | procédure `sp_bilan_salle` : compteur E9 d'une salle | Q1 |
 | 4 | `migrations/004_triggers.sql` | trigger `trg_session_historique` : historique des changements d'état | Q1 |
@@ -31,7 +31,7 @@ Ne passez pas les fichiers par un pipe PowerShell (`Get-Content … | mariadb`) 
 
 | Objet | Rôle | Utilisé par |
 |---|---|---|
-| `v_planning` | une ligne par session avec sa salle, son game master et sa réservation confirmée | `SessionRepository::planning()`, `trouver()`, `parGameMaster()` |
+| `v_planning` | une ligne par session avec sa salle, son game master, sa réservation confirmée et le score de sa dernière checklist (E10) | `SessionRepository::planning()`, `trouver()`, `parGameMaster()` |
 | `v_tableau_bord` | synthèse du jour par salle : sessions, annulées, sans game master, prochaine session, incidents ouverts, bloquants, critiques | `SalleRepository::tableauDeBord()`, pour le cockpit (S6) |
 | `sp_bilan_salle(id)` | dernier contrôle et compteur E9 (sessions `TERMINEE` finies après ce contrôle) | `SalleRepository::bilan()`, puis `MaintenanceService` (badge E9) |
 | `trg_session_historique` | `AFTER UPDATE` sur `session` : une ligne dans `historique_session` quand l'état change, rien sinon | se déclenche à chaque `SessionRepository::changerEtat()` |

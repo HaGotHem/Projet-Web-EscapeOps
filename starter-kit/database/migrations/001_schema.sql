@@ -11,6 +11,7 @@
 SET NAMES utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS checklist_ouverture;
 DROP TABLE IF EXISTS historique_session;
 DROP TABLE IF EXISTS reservation;
 DROP TABLE IF EXISTS controle_maintenance;
@@ -205,4 +206,25 @@ CREATE TABLE controle_maintenance (
     CONSTRAINT fk_controle_responsable FOREIGN KEY (id_responsable)
         REFERENCES utilisateur (id_utilisateur) ON DELETE RESTRICT ON UPDATE CASCADE,
     INDEX ix_controle_salle_date (id_salle, controle_le)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- CHECKLIST_OUVERTURE (extension E10) : PREPARER (session), VALIDER (game master)
+-- Une ligne par checklist envoyée, complète ou non : le nom, la date et les
+-- valeurs restent enregistrés. La session passe à PRETE avec une checklist 3/3.
+-- ---------------------------------------------------------------------
+CREATE TABLE checklist_ouverture (
+    id_checklist            INT          NOT NULL AUTO_INCREMENT,
+    salle_rangee            BOOLEAN      NOT NULL,
+    materiel_teste          BOOLEAN      NOT NULL,
+    consignes_verifiees     BOOLEAN      NOT NULL,
+    validee_le              DATETIME     NOT NULL,
+    id_session              INT          NOT NULL,
+    id_game_master          INT          NOT NULL,
+    CONSTRAINT pk_checklist_ouverture PRIMARY KEY (id_checklist),
+    CONSTRAINT fk_checklist_session FOREIGN KEY (id_session)
+        REFERENCES session (id_session) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_checklist_game_master FOREIGN KEY (id_game_master)
+        REFERENCES utilisateur (id_utilisateur) ON DELETE RESTRICT ON UPDATE CASCADE,
+    INDEX ix_checklist_session_date (id_session, validee_le)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

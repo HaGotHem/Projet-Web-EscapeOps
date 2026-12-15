@@ -62,26 +62,27 @@ final class SessionRepository
     }
 
     /**
-     * Une autre session (non annulée) de la salle occupe-t-elle déjà ce créneau ?
-     * Chaque session bloque la salle de son début jusqu'à sa fin + la remise en état.
+     * Les autres sessions non annulées d'une salle autour d'un créneau (± 1 jour).
+     * C'est un pré-filtre large : la règle de remise en état est dans RemiseEnEtat (E4).
      */
-    public function salleOccupee(int $idSalle, string $debut, string $fin, int $remiseMin): bool
+    public function autresSessionsDeLaSalle(int $idSalle, int $idSessionExclue, string $debut, string $fin): array
     {
         $sql = "
-            SELECT COUNT(*)
+            SELECT s.id_session, s.debut_session, s.fin_session
               FROM session s
              WHERE s.id_salle = :salle
+               AND s.id_session <> :id
                AND s.etat_session <> 'ANNULEE'
-               AND s.debut_session < :fin + INTERVAL :remise1 MINUTE
-               AND s.fin_session + INTERVAL :remise2 MINUTE > :debut";
+               AND s.debut_session < :fin + INTERVAL 1 DAY
+               AND s.fin_session > :debut - INTERVAL 1 DAY
+             ORDER BY s.debut_session";
 
-        return (int) $this->database->query($sql, [
+        return $this->database->query($sql, [
             ':salle' => $idSalle,
+            ':id' => $idSessionExclue,
             ':debut' => $debut,
             ':fin' => $fin,
-            ':remise1' => $remiseMin,
-            ':remise2' => $remiseMin,
-        ])->fetchColumn() > 0;
+        ])->fetchAll(PDO::FETCH_ASSOC);
     }
 
     /** Les game masters actifs, pour les proposer à l'affectation (E5). */
@@ -132,6 +133,21 @@ final class SessionRepository
         $resultat = $this->database->update(
             'session',
             ['id_game_master' => $idGameMaster],
+            ['id_session' => $idSession, 'etat_session' => $etatAttendu]
+        );
+
+        return $resultat !== null && $resultat->rowCount() === 1;
+    }
+
+    /**
+     * E4 : change l'horaire seulement si la session est encore dans l'état lu.
+     * Renvoie false sinon.
+     */
+    public function deplacer(int $idSession, string $debut, string $fin, string $etatAttendu): bool
+    {
+        $resultat = $this->database->update(
+            'session',
+            ['debut_session' => $debut, 'fin_session' => $fin],
             ['id_session' => $idSession, 'etat_session' => $etatAttendu]
         );
 

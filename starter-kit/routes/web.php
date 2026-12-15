@@ -34,6 +34,8 @@ return static function (App $app, array $c, callable $role): void {
         $g->get('/sessions/{id:[0-9]+}', [$c['equipe'], 'session']);
         $g->post('/sessions/{id:[0-9]+}/etat', [$c['equipe'], 'changerEtat']);
         $g->post('/sessions/{id:[0-9]+}/game-master', [$c['equipe'], 'affecterGameMaster']);
+        $g->post('/sessions/{id:[0-9]+}/horaire', [$c['equipe'], 'deplacerSession']);        // E4
+        $g->post('/sessions/{id:[0-9]+}/joueurs', [$c['equipe'], 'modifierJoueurs']);        // E3
         $g->get('/sessions/{id:[0-9]+}/annulation', [$c['equipe'], 'confirmerAnnulation']);
         $g->post('/sessions/{id:[0-9]+}/annulation', [$c['equipe'], 'annulerReservation']);
         $g->get('/salles', [$c['equipe'], 'salles']);
@@ -41,9 +43,12 @@ return static function (App $app, array $c, callable $role): void {
         $g->post('/salles/{id:[0-9]+}/controles', [$c['equipe'], 'enregistrerControle']);
     })->add($role(['RESPONSABLE']));
 
-    // --- Game master -------------------------------------------------------------
-    $app->get('/gm/sessions', [$c['equipe'], 'sessionsDuGameMaster'])
-        ->add($role(['GAME_MASTER']));
+    // --- Game master : mes sessions et checklist d'ouverture (E10) ---------------
+    $app->group('/gm', function (RouteCollectorProxy $g) use ($c): void {
+        $g->get('/sessions', [$c['equipe'], 'sessionsDuGameMaster']);
+        $g->get('/sessions/{id:[0-9]+}/checklist', [$c['equipe'], 'checklist']);
+        $g->post('/sessions/{id:[0-9]+}/checklist', [$c['equipe'], 'validerChecklist']);
+    })->add($role(['GAME_MASTER']));
 
     // --- Incidents : déclaration par le game master (S6, maquette 10 Incident) --------
     $app->get('/incidents/nouveau', [$c['incident'], 'formulaire'])

@@ -27,11 +27,13 @@
       "php tests/regles-e5.php",
       "php tests/regles-e7.php",
       "php tests/regles-e9.php",
-      "php tests/saisie-incident.php"
+      "php tests/saisie-incident.php",
+      "php tests/extensions.php"
     ],
     "test-bdd": [
       "php tests/sql-avance.php",
-      "php tests/maintenance-bloquante.php"
+      "php tests/maintenance-bloquante.php",
+      "php tests/extensions-bdd.php"
     ]
   }
 }

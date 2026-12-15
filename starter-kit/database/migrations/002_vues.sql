@@ -9,7 +9,8 @@ SET NAMES utf8mb4;
 
 -- ---------------------------------------------------------------------
 -- v_planning : une ligne par session, avec sa salle, son game master
--- et la réservation confirmée du groupe (s'il y en a une).
+-- la réservation confirmée du groupe (s'il y en a une) et le score de
+-- sa dernière checklist d'ouverture (E10).
 -- Lue par SessionRepository : planning du responsable, fiche session,
 -- sessions d'un game master.
 -- ---------------------------------------------------------------------
@@ -35,7 +36,13 @@ SELECT s.id_session,
        r.contact_nom,
        r.contact_email,
        r.contact_tel,
-       r.reservee_le
+       r.reservee_le,
+       -- E10 : points validés (0 à 3) de la dernière checklist d'ouverture, NULL si aucune
+       (SELECT c.salle_rangee + c.materiel_teste + c.consignes_verifiees
+          FROM checklist_ouverture c
+         WHERE c.id_session = s.id_session
+         ORDER BY c.validee_le DESC, c.id_checklist DESC
+         LIMIT 1)            AS checklist_points
   FROM session s
   JOIN salle sa            ON sa.id_salle = s.id_salle
   LEFT JOIN utilisateur gm ON gm.id_utilisateur = s.id_game_master

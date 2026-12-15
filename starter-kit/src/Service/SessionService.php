@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Domain\Annulation;
+use App\Domain\ChecklistOuverture;
 use App\Domain\Creneau;
 use App\Domain\EtatSession;
 use App\Domain\Maintenance;
 use App\Domain\RegleMetierException;
+use App\Domain\RemiseEnEtat;
 use App\Domain\SaisieInvalide;
 use App\Domain\SaisieSession;
+use App\Domain\TailleGroupe;
 use App\Repository\ReservationRepository;
 use App\Repository\SalleRepository;
 use App\Repository\SessionRepository;
@@ -19,6 +22,8 @@ use DateTimeImmutable;
 /**
  * Gestion des sessions par le responsable (S5) : planning, création, états,
  * game master (E5) et annulation d'une réservation (E7).
+ * Extensions : remise en état entre deux sessions (E4), taille du groupe (E3),
+ * checklist avant le passage à « Prête » (E10).
  */
 final class SessionService
 {
@@ -106,6 +111,11 @@ final class SessionService
             && in_array($session['etat_session'], self::ETATS_AFFECTABLES, true);
         $session['reservations_annulees'] = $this->reservations->annulees($idSession);
 
+        // E4 : l'horaire se change tant que la partie n'a pas commencé.
+        // E3 : le nombre de joueurs aussi, s'il y a une réservation.
+        $session['horaire_modifiable'] = in_array($session['etat_session'], self::ETATS_AFFECTABLES, true);
+        $session['joueurs_modifiable'] = $session['reservation_annulable'];
+
         return $session;
     }
 
@@ -146,7 +156,7 @@ final class SessionService
         return $statut;
     }
 
-    /** Préconditions E7 : une réservation active, sur une session qui n'a pas commencé. */
+    /** Préconditions E7 (et E3) : une réservation active, sur une session qui n'a pas commencé. */
     private function sessionAnnulable(int $idSession): array
     {
         $session = $this->sessions->trouver($idSession);
@@ -256,16 +266,106 @@ final class SessionService
             throw new SaisieInvalide(['debut' => 'Le début doit être dans le futur.']);
         }
 
-        $debutSql = $debut->format('Y-m-d H:i:s');
-        $finSql = $fin->format('Y-m-d H:i:s');
+        $this->verifierRemiseEnEtat($idSalle, 0, $debut, $fin, (int) $salle['remise_etat_min'], $salle['nom_salle']);
 
-        if ($this->sessions->salleOccupee($idSalle, $debutSql, $finSql, (int) ($salle['remise_etat_min'] ?? 0))) {
-            throw new SaisieInvalide([
-                'debut' => 'La salle est déjà occupée (ou en remise en état) sur ce créneau.',
-            ]);
+        return $this->sessions->creer($idSalle, $debut->format('Y-m-d H:i:s'), $fin->format('Y-m-d H:i:s'));
+    }
+
+    /**
+     * E4 : change l'horaire d'une session PREVUE ou PRETE. La durée de jeu de la salle
+     * fixe la fin ; la remise en état (E4) et le game master affecté (E5) sont revérifiés.
+     * @throws SaisieInvalide        début invalide, passé ou remise en état non respectée
+     * @throws RegleMetierException  session introuvable, commencée ou game master pris
+     */
+    public function deplacer(int $idSession, array $saisie): void
+    {
+        $session = $this->sessions->trouver($idSession);
+        if ($session === null) {
+            throw new RegleMetierException('Session introuvable.');
+        }
+        if (!in_array($session['etat_session'], self::ETATS_AFFECTABLES, true)) {
+            throw new RegleMetierException('On ne change l\'horaire que d\'une session prévue ou prête.');
         }
 
-        return $this->sessions->creer($idSalle, $debutSql, $finSql);
+        $debut = SaisieSession::debut($saisie['debut'] ?? null);
+        if ($debut === null) {
+            throw new SaisieInvalide(['debut' => 'Indiquez une date et une heure de début valides.']);
+        }
+        if ($debut <= new DateTimeImmutable($this->sessions->maintenant())) {
+            throw new SaisieInvalide(['debut' => 'Le début doit être dans le futur.']);
+        }
+        $fin = SaisieSession::fin($debut, (int) $session['duree_jeu_min']);
+        if ($debut == new DateTimeImmutable($session['debut_session'])) {
+            return; // même horaire : rien à changer
+        }
+
+        $this->verifierRemiseEnEtat((int) $session['id_salle'], $idSession, $debut, $fin, (int) $session['remise_etat_min'], $session['nom_salle']);
+
+        // E5 : le game master affecté ne doit pas être pris sur le nouveau créneau
+        if ($session['id_game_master'] !== null) {
+            $deplacee = ['debut_session' => $debut->format('Y-m-d H:i:s'), 'fin_session' => $fin->format('Y-m-d H:i:s')] + $session;
+            $conflit = $this->conflitGameMaster($deplacee, (int) $session['id_game_master']);
+            if ($conflit !== null) {
+                throw new RegleMetierException(sprintf(
+                    'Horaire refusé (règle E5) : %s anime déjà « %s » de %s à %s.',
+                    $session['gm_prenom'] . ' ' . $session['gm_nom'],
+                    $conflit['nom_salle'],
+                    (new DateTimeImmutable($conflit['debut_session']))->format('G \h i'),
+                    (new DateTimeImmutable($conflit['fin_session']))->format('G \h i')
+                ));
+            }
+        }
+
+        if (!$this->sessions->deplacer($idSession, $debut->format('Y-m-d H:i:s'), $fin->format('Y-m-d H:i:s'), $session['etat_session'])) {
+            throw new RegleMetierException('La session a été modifiée entre-temps. Rechargez la page.');
+        }
+    }
+
+    /**
+     * E4 : refuse le créneau si une autre session de la salle ne laisse pas
+     * le temps de remise en état. $idSessionExclue : la session déplacée (0 à la création).
+     * @throws SaisieInvalide avec l'heure à partir de laquelle la salle est libre
+     */
+    private function verifierRemiseEnEtat(int $idSalle, int $idSessionExclue, DateTimeImmutable $debut, DateTimeImmutable $fin, int $remiseMin, string $nomSalle): void
+    {
+        $autres = $this->sessions->autresSessionsDeLaSalle($idSalle, $idSessionExclue, $debut->format('Y-m-d H:i:s'), $fin->format('Y-m-d H:i:s'));
+        $conflit = RemiseEnEtat::premierConflit($debut, $fin, $autres, $remiseMin);
+        if ($conflit === null) {
+            return;
+        }
+
+        $libre = (new DateTimeImmutable($conflit['fin_session']))->modify('+' . $remiseMin . ' minutes');
+        throw new SaisieInvalide(['debut' => sprintf(
+            'Créneau refusé (règle E4) : « %s » a une session de %s à %s et demande %d min de remise en état entre deux parties. Début possible à partir de %s, si rien ne suit.',
+            $nomSalle,
+            (new DateTimeImmutable($conflit['debut_session']))->format('G \h i'),
+            (new DateTimeImmutable($conflit['fin_session']))->format('G \h i'),
+            $remiseMin,
+            $libre->format('G \h i')
+        )]);
+    }
+
+    /**
+     * E3 : change le nombre de joueurs de la réservation confirmée, dans la
+     * fourchette de la salle, tant que la partie n'a pas commencé.
+     * @throws SaisieInvalide        nombre hors de la fourchette (règle E3)
+     * @throws RegleMetierException  pas de réservation modifiable
+     */
+    public function modifierJoueurs(int $idSession, array $saisie): int
+    {
+        $session = $this->sessionAnnulable($idSession); // mêmes préconditions qu'une annulation
+
+        $refus = TailleGroupe::raisonRefus($saisie['nb_joueurs'] ?? null, (int) $session['capacite_min'], (int) $session['capacite_max']);
+        if ($refus !== null) {
+            throw new SaisieInvalide(['nb_joueurs' => $refus]);
+        }
+
+        $nb = (int) $saisie['nb_joueurs'];
+        if ($nb !== (int) $session['nb_joueurs'] && !$this->reservations->modifierJoueurs($idSession, $nb)) {
+            throw new RegleMetierException('La réservation a été modifiée entre-temps. Rechargez la page.');
+        }
+
+        return $nb;
     }
 
     /**
@@ -300,6 +400,16 @@ final class SessionService
     /** Conditions en plus du cycle de vie. null = rien ne s'y oppose. */
     private function raisonDeRefus(array $session, string $vers): ?string
     {
+        // E10 : pas de passage à « Prête » sans checklist d'ouverture 3/3
+        // (score de la dernière checklist, lu dans la vue v_planning)
+        if ($vers === 'PRETE') {
+            $points = $session['checklist_points'] ?? null;
+            $raison = ChecklistOuverture::raisonRefusPrete($points === null ? null : (int) $points);
+            if ($raison !== null) {
+                return $raison;
+            }
+        }
+
         // E5 : pas de démarrage sans game master (doublé par le CHECK ck_session_gm en base)
         if ($vers === 'EN_COURS' && $session['id_game_master'] === null) {
             return 'Démarrage impossible : aucun game master n\'est affecté.';
